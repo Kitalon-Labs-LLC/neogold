@@ -18,7 +18,7 @@ import numpy as np
 def generate_bench_phantoms(
     output_path: Path,
     manifest_path: Path,
-    num_participants: int = 150,
+    num_participants: int = 2100,
     seed: int = 42,
 ) -> dict:
     rng = np.random.RandomState(seed)
@@ -135,8 +135,16 @@ def main():
     output_json = bench_dir / "bench_captures.json"
     manifest = bench_dir / "manifest.sha256"
 
-    print("Generating deterministic bench phantom dataset...")
-    info = generate_bench_phantoms(output_json, manifest)
+    import sys
+    num_p = 2100
+    if len(sys.argv) > 1:
+        try:
+            num_p = int(sys.argv[1])
+        except ValueError:
+            pass
+
+    print(f"Generating deterministic bench phantom dataset with {num_p} participants...")
+    info = generate_bench_phantoms(output_json, manifest, num_participants=num_p)
     print(f"Generated {info['sampleCount']} samples ({info['participantCount']} participants).")
     print(f"SHA-256: {info['sha256']}")
 
