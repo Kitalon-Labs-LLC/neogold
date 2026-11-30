@@ -284,4 +284,20 @@
     <string name="about_data_sources_unknown">Data sources: not available.</string>
     <string name="about_unavailable">unavailable</string>
     <string name="about_model_note">%1$s</string>
+
+    <!-- Photo already on the phone -->
+    <string name="btn_open_gallery">Choose a photo from the phone</string>
+    <string name="capture_guide_gallery_hint">The photo must show the card flat on the chest, taken about 20 cm away.</string>
+    <string name="camera_gallery_short">Photo on phone</string>
+
+    <!-- S09 home summary tiles -->
+    <string name="home_stat_today">Screenings today</string>
+    <string name="home_stat_total">Completed in total</string>
+    <string name="home_section_records">Records</string>
+
+    <!-- S19 analyzing steps -->
+    <string name="analyzing_step_card">Reading the colour card</string>
+    <string name="analyzing_step_skin">Checking the skin colour</string>
+    <string name="analyzing_step_compare">Comparing with the threshold</string>
+    <string name="analyzing_photo_not_saved">The photo stays in memory on this phone and is not saved.</string>
 </resources>

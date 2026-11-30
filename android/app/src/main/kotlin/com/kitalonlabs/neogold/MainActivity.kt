@@ -59,6 +59,7 @@ import com.kitalonlabs.neogold.core.designsystem.theme.NeoGoldTheme
 import com.kitalonlabs.neogold.core.security.applock.AppLockManager
 import com.kitalonlabs.neogold.core.security.crash.CrashReportManager
 import com.kitalonlabs.neogold.core.security.privacy.SecureScreenHelper
+import com.kitalonlabs.neogold.engine.camera.GalleryPhotoLoader
 import com.kitalonlabs.neogold.engine.camera.device.DeviceChecker
 import com.kitalonlabs.neogold.engine.camera.model.CaptureMetadata
 import com.kitalonlabs.neogold.engine.camera.ui.CameraPermissionState
@@ -105,6 +106,7 @@ import com.kitalonlabs.neogold.storage.StorageState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : FragmentActivity() {
 
@@ -136,6 +138,16 @@ class MainActivity : FragmentActivity() {
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
     ) { uri -> pendingExportPick.deliver(uri) }
     private val exportPicker = ExportPicker(pendingExportPick) { exportPickerLauncher.launch(it) }
+
+    /**
+     * A photo already on the phone, picked with the system picker: no storage permission is asked for and nothing is
+     * written, the picker only hands over a read-only URI (doc 8 Section 6.1).
+     */
+    @SuppressLint("InvalidFragmentVersionForActivityResult")
+    private val galleryPickerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri -> galleryPicker.deliver(uri) }
+    private val galleryPicker: GalleryPhotoPicker = GalleryPhotoPicker { galleryPickerLauncher.launch("image/*") }
 
     /** Whether the camera may be used. The screens that open it read this through [LocalCameraPermission]. */
     private var cameraGranted by mutableStateOf(false)
@@ -270,7 +282,8 @@ class MainActivity : FragmentActivity() {
                                             researchCaptureSetup = { container.researchCaptureSetup(state.database) },
                                             researchCardStatus = { container.researchCardStatus(state.database) },
                                             researchExport = container.researchExportManager(state.database),
-                                            exportPicker = exportPicker
+                                            exportPicker = exportPicker,
+                                            galleryPicker = galleryPicker
                                         )
                                     }
                                 }
@@ -452,6 +465,7 @@ fun NeoGoldNavHost(
     researchCardStatus: suspend () -> CardTrustStatus,
     researchExport: ResearchExportManager,
     exportPicker: ExportPicker,
+    galleryPicker: GalleryPhotoPicker,
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -492,6 +506,29 @@ fun NeoGoldNavHost(
     // show its state (package E1). A photo waits here in memory between S16 and the end of the analysis and is never written.
     var screening by screeningHolder::flow
     var pendingPhoto by remember { mutableStateOf<Pair<ImageFrame, CaptureMetadata?>?>(null) }
+
+    /**
+     * A photo the health worker picked from the phone is read into memory and analysed exactly like a camera photo: same
+     * downsample, same card, same quality gate, same triage decision. Nothing of it is written to disk (doc 8 Section 2).
+     * A file that cannot be read as an image goes to the retake screen, which says what a usable photo needs.
+     */
+    fun usePhotoFromPhone(leavingRoute: String) {
+        galleryPicker.pick { uri ->
+            coroutineScope.launch {
+                val frame = withContext(Dispatchers.IO) {
+                    GalleryPhotoLoader.load { context.contentResolver.openInputStream(uri) }
+                }
+                if (frame == null) {
+                    navController.navigate(Destinations.S17_PHOTO_PROBLEM)
+                } else {
+                    pendingPhoto = frame to null
+                    navController.navigate(Destinations.S19_ANALYZING) {
+                        popUpTo(leavingRoute) { inclusive = true }
+                    }
+                }
+            }
+        }
+    }
 
     // Log & Session detail state
     var selectedSessionIdForDetail by remember { mutableStateOf<String?>(null) }
@@ -811,7 +848,8 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onChoosePhoto = { usePhotoFromPhone(Destinations.S15_CAPTURE_GUIDE) }
             )
         }
 
@@ -826,7 +864,8 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onChoosePhoto = { usePhotoFromPhone(Destinations.S16_CAMERA) }
             )
         }
 

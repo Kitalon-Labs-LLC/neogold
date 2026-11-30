@@ -284,4 +284,20 @@
     <string name="about_data_sources_unknown">তথ্যের উৎস: পাওয়া যায়নি।</string>
     <string name="about_unavailable">পাওয়া যায়নি</string>
     <string name="about_model_note">%1$s</string>
+
+    <!-- Photo already on the phone -->
+    <string name="btn_open_gallery">ফোনে থাকা ছবি বেছে নিন</string>
+    <string name="capture_guide_gallery_hint">ছবিতে কার্ডটি বুকের ওপর সমানভাবে রাখা থাকতে হবে, প্রায় ২০ সে.মি. দূর থেকে তোলা।</string>
+    <string name="camera_gallery_short">ফোনের ছবি</string>
+
+    <!-- S09 home summary tiles -->
+    <string name="home_stat_today">আজকের স্ক্রিনিং</string>
+    <string name="home_stat_total">মোট সম্পন্ন</string>
+    <string name="home_section_records">রেকর্ড</string>
+
+    <!-- S19 analyzing steps -->
+    <string name="analyzing_step_card">রঙের কার্ড পড়া হচ্ছে</string>
+    <string name="analyzing_step_skin">ত্বকের রঙ দেখা হচ্ছে</string>
+    <string name="analyzing_step_compare">সীমার সঙ্গে তুলনা করা হচ্ছে</string>
+    <string name="analyzing_photo_not_saved">ছবিটি ফোনের মেমরিতে থাকে, সংরক্ষণ করা হয় না।</string>
 </resources>
