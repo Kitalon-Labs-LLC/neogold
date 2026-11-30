@@ -74,6 +74,12 @@ class FakeNeoGoldDataStore : NeoGoldDataStore {
         crashReportingOptInFlow.value = optIn
     }
 
+    val themeModeFlow = MutableStateFlow("system")
+    override val themeMode: Flow<String> = themeModeFlow
+    override suspend fun setThemeMode(mode: String) {
+        themeModeFlow.value = mode
+    }
+
     override suspend fun clearAll() {
         languageFlow.value = "bn"
         safetyAckVersionFlow.value = 0
@@ -86,5 +92,6 @@ class FakeNeoGoldDataStore : NeoGoldDataStore {
         appLockEnabledFlow.value = false
         measurementDigitsFlow.value = "western"
         crashReportingOptInFlow.value = false
+        themeModeFlow.value = "system"
     }
 }

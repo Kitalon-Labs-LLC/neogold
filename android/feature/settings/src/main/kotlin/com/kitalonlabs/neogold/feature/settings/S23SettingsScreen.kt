@@ -50,12 +50,14 @@ import com.kitalonlabs.neogold.feature.settings.R as SettingsR
 fun S23SettingsScreen(
     currentLanguage: String = "bn",
     currentDigits: String = "western",
+    currentThemeMode: String = "system",
     retentionDays: Int = 90,
     keepLog: Boolean = true,
     appLockEnabled: Boolean = false,
     crashReportingOptIn: Boolean = false,
     onLanguageChanged: (String) -> Unit = {},
     onDigitsChanged: (String) -> Unit = {},
+    onThemeModeChanged: (String) -> Unit = {},
     onRetentionDaysChanged: (Int) -> Unit = {},
     onKeepLogChanged: (Boolean) -> Unit = {},
     onAppLockChanged: (Boolean) -> Unit = {},
@@ -63,10 +65,12 @@ fun S23SettingsScreen(
     onNavigateToAbout: () -> Unit = {},
     onNavigateToDeleteData: () -> Unit = {},
     onNavigateToResearch: (() -> Unit)? = null,
+    onNavigateToSampleResult: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedLang by remember(currentLanguage) { mutableStateOf(currentLanguage) }
     var selectedDigits by remember(currentDigits) { mutableStateOf(currentDigits) }
+    var selectedTheme by remember(currentThemeMode) { mutableStateOf(currentThemeMode) }
     var retentionSlider by remember(retentionDays) { mutableFloatStateOf(retentionDays.toFloat()) }
     var keepLogState by remember(keepLog) { mutableStateOf(keepLog) }
     var appLockState by remember(appLockEnabled) { mutableStateOf(appLockEnabled) }
@@ -140,6 +144,89 @@ fun S23SettingsScreen(
                 onClick = {
                     selectedLang = "en"
                     onLanguageChanged("en")
+                }
+            )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.SpacingMd))
+
+        // Theme Section (Dark mode / Light mode)
+        SettingsSectionHeader(stringResource(R.string.settings_theme))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    selectedTheme = "system"
+                    onThemeModeChanged("system")
+                }
+                .testTag("setting_theme_system")
+                .padding(vertical = Dimens.SpacingSm),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.settings_theme_system),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            RadioButton(
+                selected = selectedTheme == "system",
+                onClick = {
+                    selectedTheme = "system"
+                    onThemeModeChanged("system")
+                }
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    selectedTheme = "light"
+                    onThemeModeChanged("light")
+                }
+                .testTag("setting_theme_light")
+                .padding(vertical = Dimens.SpacingSm),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.settings_theme_light),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            RadioButton(
+                selected = selectedTheme == "light",
+                onClick = {
+                    selectedTheme = "light"
+                    onThemeModeChanged("light")
+                }
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    selectedTheme = "dark"
+                    onThemeModeChanged("dark")
+                }
+                .testTag("setting_theme_dark")
+                .padding(vertical = Dimens.SpacingSm),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.settings_theme_dark),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            RadioButton(
+                selected = selectedTheme == "dark",
+                onClick = {
+                    selectedTheme = "dark"
+                    onThemeModeChanged("dark")
                 }
             )
         }
@@ -299,6 +386,24 @@ fun S23SettingsScreen(
         HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.SpacingMd))
 
         // Navigation Links
+        if (onNavigateToSampleResult != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onNavigateToSampleResult)
+                    .testTag("link_sample_result")
+                    .padding(vertical = Dimens.SpacingMd),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_view_sample_result),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
         if (onNavigateToResearch != null) {
             Row(
                 modifier = Modifier

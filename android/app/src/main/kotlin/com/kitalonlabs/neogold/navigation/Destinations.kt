@@ -29,6 +29,7 @@ object Destinations {
     const val S18_FOREHEAD_PHOTO = "s18_forehead_photo"
     const val S19_ANALYZING = "s19_analyzing"
     const val S20_RESULT = "s20_result"
+    const val S20_SAMPLE_RESULT = "s20_sample_result"
 
     // Screening Log & Settings (S21 to S25)
     const val S21_LOG = "s21_log"

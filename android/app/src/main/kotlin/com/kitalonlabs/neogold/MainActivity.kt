@@ -176,8 +176,14 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val cameraPermission = remember(cameraGranted) { cameraPermissionState() }
+            val themeMode by dataStore.themeMode.collectAsState(initial = "system")
+            val isDarkTheme = when (themeMode) {
+                "dark" -> true
+                "light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
             CompositionLocalProvider(LocalCameraPermission provides cameraPermission) {
-                NeoGoldTheme {
+                NeoGoldTheme(darkTheme = isDarkTheme) {
                     val navController = rememberNavController()
                     val isLocked by appLockManager.isLocked.collectAsState()
                     var showCrashDialog by remember {
@@ -676,6 +682,9 @@ fun NeoGoldNavHost(
                 onRecheckClicked = { _ -> startScreening() },
                 onResearchClicked = {
                     navController.navigate(Destinations.R01_RESEARCH_UNLOCK)
+                },
+                onViewSampleResult = {
+                    navController.navigate(Destinations.S20_SAMPLE_RESULT)
                 }
             )
         }
@@ -840,6 +849,9 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
+                },
+                onViewSampleResult = {
+                    navController.navigate(Destinations.S20_SAMPLE_RESULT)
                 }
             )
         }
@@ -982,6 +994,26 @@ fun NeoGoldNavHost(
             }
         }
 
+        composable(Destinations.S20_SAMPLE_RESULT) {
+            S20ResultScreen(
+                action = TriageUiAction.NO_FURTHER_ACTION,
+                nextStepText = stringResource(com.kitalonlabs.neogold.core.designsystem.R.string.next_no_further),
+                reasonText = null,
+                estimatedLow = 8.5,
+                estimatedHigh = 10.8,
+                threshold = 15.0,
+                recheckHours = 48,
+                triageEnabled = true,
+                appVersion = appVersion,
+                modelVersion = assets.modelVersion.orEmpty().ifBlank { "2026.10-ridge" },
+                configVersion = assets.triageConfig?.configVersion.orEmpty().ifBlank { "2026.10-aap2022" },
+                cardBatchId = "NG-2026-001",
+                onSaveToLog = { _ ->
+                    navController.popBackStack()
+                }
+            )
+        }
+
         // S21 to S25 Log & Settings
         composable(Destinations.S21_LOG) {
             androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -1031,6 +1063,7 @@ fun NeoGoldNavHost(
         composable(Destinations.S23_SETTINGS) {
             val currentLang by dataStore.language.collectAsState(initial = "bn")
             val currentDigits by dataStore.measurementDigits.collectAsState(initial = "western")
+            val currentTheme by dataStore.themeMode.collectAsState(initial = "system")
             val retentionDays by dataStore.screeningRetentionDays.collectAsState(initial = 90)
             val keepLog by dataStore.keepScreeningLog.collectAsState(initial = true)
             val appLock by dataStore.appLockEnabled.collectAsState(initial = false)
@@ -1039,6 +1072,7 @@ fun NeoGoldNavHost(
             com.kitalonlabs.neogold.feature.settings.S23SettingsScreen(
                 currentLanguage = currentLang,
                 currentDigits = currentDigits,
+                currentThemeMode = currentTheme,
                 retentionDays = retentionDays,
                 keepLog = keepLog,
                 appLockEnabled = appLock,
@@ -1048,6 +1082,9 @@ fun NeoGoldNavHost(
                 },
                 onDigitsChanged = { digits ->
                     coroutineScope.launch { dataStore.setMeasurementDigits(digits) }
+                },
+                onThemeModeChanged = { mode ->
+                    coroutineScope.launch { dataStore.setThemeMode(mode) }
                 },
                 onRetentionDaysChanged = { days ->
                     coroutineScope.launch { dataStore.setScreeningRetentionDays(days) }
@@ -1067,7 +1104,8 @@ fun NeoGoldNavHost(
                 onNavigateToDeleteData = {
                     navController.navigate(Destinations.S25_DELETE_DATA)
                 },
-                onNavigateToResearch = { navController.navigate(Destinations.R01_RESEARCH_UNLOCK) }
+                onNavigateToResearch = { navController.navigate(Destinations.R01_RESEARCH_UNLOCK) },
+                onNavigateToSampleResult = { navController.navigate(Destinations.S20_SAMPLE_RESULT) }
             )
         }
 

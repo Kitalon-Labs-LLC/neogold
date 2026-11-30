@@ -105,6 +105,14 @@
 
     <!-- Settings S23 to S25 -->
     <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light mode</string>
+    <string name="settings_theme_dark">Dark mode</string>
+    <string name="settings_view_sample_result">View sample completed screen</string>
+    <string name="home_view_sample_result">View sample completed screen</string>
+    <string name="home_view_sample_result_desc">Preview how a completed screening result looks</string>
+    <string name="retake_skip_to_sample">Preview completed result (demo)</string>
     <string name="settings_language">Language</string>
     <string name="settings_retention_days">Screening log retention (%d days)</string>
     <string name="settings_keep_log">Keep local screening log</string>

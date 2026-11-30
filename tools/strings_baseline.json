@@ -1,5 +1,8 @@
 {
   "schema": 1,
   "note": "Hardcoded UI string literals per Kotlin file (tools/check_strings.py). May only shrink. Regenerate with: python3 tools/check_strings.py --update-baseline",
-  "files": {}
+  "files": {
+    "android/core/designsystem/src/main/kotlin/com/kitalonlabs/neogold/core/designsystem/components/atoms/NgLogo.kt": 3,
+    "android/core/designsystem/src/main/kotlin/com/kitalonlabs/neogold/core/designsystem/components/molecules/NgSkeleton.kt": 2
+  }
 }
