@@ -23,7 +23,6 @@ object GalleryPhotoLoader {
     /** The long edge a camera photo has after decoding (`DownsampledImageDecoder`), so both photos match. */
     const val TARGET_LONG_EDGE = 1600
 
-    private const val HALF = 2f
     private const val DEGREES_90 = 90f
     private const val DEGREES_180 = 180f
     private const val DEGREES_270 = 270f
@@ -51,10 +50,14 @@ object GalleryPhotoLoader {
         null
     }
 
-    /** The stored pixel size, read without decoding the pixels. */
+    /**
+     * The stored pixel size, read without decoding the pixels. A bounds-only decode returns no bitmap by design, so only
+     * the options can say whether the stream was an image at all.
+     */
     private fun bounds(openStream: () -> InputStream?): Pair<Int, Int>? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        openStream()?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val stream = openStream() ?: return null
+        stream.use { BitmapFactory.decodeStream(it, null, options) }
         return if (options.outWidth > 0 && options.outHeight > 0) {
             options.outWidth to options.outHeight
         } else {

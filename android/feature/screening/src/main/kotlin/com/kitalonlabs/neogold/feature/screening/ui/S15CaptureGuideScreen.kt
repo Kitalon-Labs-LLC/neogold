@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -175,7 +176,7 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(168.dp)
+            .height(144.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(ChestTone),
         contentAlignment = Alignment.Center
@@ -183,7 +184,7 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
         Card(
             shape = RoundedCornerShape(10.dp),
             colors = CardDefaults.cardColors(containerColor = CardWhite),
-            border = BorderStroke(1.dp, Color(0x33000000)),
+            border = BorderStroke(1.dp, CardHairline),
             modifier = Modifier
                 .width(208.dp)
                 .height(118.dp)
@@ -194,28 +195,42 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    GrayRamp.forEach { tone -> Patch(tone) }
+                // Every row fills the card's width, so the drawing can never spill out of its frame at any density.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    GrayRamp.forEach { tone -> Patch(tone, Modifier.weight(1f)) }
                 }
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(56.dp)
+                            .weight(2f)
                             .height(34.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .background(SkinWindowTone)
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Patch(ChromaticPatch)
-                            Patch(ChromaticPatchDeep)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Patch(ChromaticPatch, Modifier.weight(1f))
+                            Patch(ChromaticPatchDeep, Modifier.weight(1f))
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Patch(GrayMidTone)
-                            Patch(GrayDarkTone)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Patch(GrayMidTone, Modifier.weight(1f))
+                            Patch(GrayDarkTone, Modifier.weight(1f))
                         }
                     }
                 }
@@ -225,10 +240,10 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Patch(tone: Color) {
+private fun Patch(tone: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
-            .size(18.dp)
+        modifier = modifier
+            .aspectRatio(1f)
             .clip(RoundedCornerShape(3.dp))
             .background(tone)
     )
@@ -282,6 +297,7 @@ private fun GuideStepItem(
 // camera screen itself; this is the guide).
 private val ChestTone = Color(0xFFE9D9CB)
 private val CardWhite = Color(0xFFFDFDFC)
+private val CardHairline = Color(0x33000000)
 private val SkinWindowTone = Color(0xFFE3B997)
 private val ChromaticPatch = Color(0xFF9BB7C4)
 private val ChromaticPatchDeep = Color(0xFF7E8F9E)

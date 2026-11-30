@@ -19,8 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,8 +39,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kitalonlabs.neogold.core.designsystem.R
+import com.kitalonlabs.neogold.core.designsystem.components.atoms.NgPrimaryButton
+import com.kitalonlabs.neogold.core.designsystem.components.molecules.NgBottomActionBar
+import com.kitalonlabs.neogold.core.designsystem.theme.PrimaryButtonHeight
 import kotlinx.coroutines.delay
 
 /**
@@ -67,6 +67,26 @@ fun S19AnalyzingScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        // The slow-analysis action is pinned in the lower third, so it is reachable without scrolling even when the
+        // steps and the advice fill a 360 x 640 screen.
+        bottomBar = {
+            if (isTakingLong) {
+                NgBottomActionBar {
+                    Text(
+                        text = stringResource(R.string.analyzing_taking_long),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    NgPrimaryButton(
+                        text = stringResource(fallbackLabel),
+                        height = PrimaryButtonHeight,
+                        onClick = onTimeoutFallback
+                    )
+                }
+            }
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
@@ -80,19 +100,19 @@ fun S19AnalyzingScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .size(112.dp)
+                    .size(88.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(56.dp),
+                    modifier = Modifier.size(44.dp),
                     color = MaterialTheme.colorScheme.primary,
                     strokeWidth = 5.dp
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = stringResource(R.string.analyzing_title),
@@ -102,7 +122,7 @@ fun S19AnalyzingScreen(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Card(
                 shape = RoundedCornerShape(16.dp),
@@ -111,8 +131,8 @@ fun S19AnalyzingScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     AnalysisStep(number = "1", text = stringResource(R.string.analyzing_step_card))
                     AnalysisStep(number = "2", text = stringResource(R.string.analyzing_step_skin))
@@ -137,38 +157,6 @@ fun S19AnalyzingScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-
-            if (isTakingLong) {
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.analyzing_taking_long),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 24.sp
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Button(
-                    onClick = onTimeoutFallback,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(
-                        text = stringResource(fallbackLabel),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
             }
         }
     }

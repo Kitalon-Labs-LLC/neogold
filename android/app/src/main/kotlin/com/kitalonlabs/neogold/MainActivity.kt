@@ -142,12 +142,19 @@ class MainActivity : FragmentActivity() {
     /**
      * A photo already on the phone, picked with the system picker: no storage permission is asked for and nothing is
      * written, the picker only hands over a read-only URI (doc 8 Section 6.1).
+     *
+     * The picker is started with a small request code and answered in [onActivityResult], like the camera permission
+     * above: the app resolves androidx.fragment 1.2.5, and the activity-result registry's request codes make
+     * FragmentActivity throw "Can only use lower 16 bits for requestCode" (BUG-2026-083 item 30).
      */
-    @SuppressLint("InvalidFragmentVersionForActivityResult")
-    private val galleryPickerLauncher = registerForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetContent()
-    ) { uri -> galleryPicker.deliver(uri) }
-    private val galleryPicker: GalleryPhotoPicker = GalleryPhotoPicker { galleryPickerLauncher.launch("image/*") }
+    private val galleryPicker: GalleryPhotoPicker = GalleryPhotoPicker {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, GALLERY_REQUEST_CODE)
+    }
 
     /** Whether the camera may be used. The screens that open it read this through [LocalCameraPermission]. */
     private var cameraGranted by mutableStateOf(false)
@@ -327,12 +334,20 @@ class MainActivity : FragmentActivity() {
         if (appLockManager.onActivityResult(requestCode, resultCode)) {
             return
         }
+        if (requestCode == GALLERY_REQUEST_CODE) {
+            // null when the worker backed out of the picker: nothing is decoded and no screen changes
+            galleryPicker.deliver(if (resultCode == RESULT_OK) data?.data else null)
+            return
+        }
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
 
     private companion object {
         const val CAMERA_REQUEST_CODE = 41
+
+        /** Below 65536, the largest request code FragmentActivity accepts (see [galleryPicker]). */
+        const val GALLERY_REQUEST_CODE = 42
     }
 }
 

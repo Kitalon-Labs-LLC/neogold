@@ -132,14 +132,14 @@ fun S16CameraScreen(
             )
         }
 
-        // The quieter way in: a photo the worker already has. Kept in neutral gray above the status bar, away from the
-        // shutter, so it is never tapped by mistake while the baby is in frame.
+        // The quieter way in: a photo the worker already has. It sits in the top bar next to Back, in neutral gray and
+        // away from the shutter and the capture status line, so it is never tapped by mistake while the baby is in frame.
         if (onChoosePhoto != null) {
             GalleryPill(
                 onClick = onChoosePhoto,
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp, bottom = 108.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(end = 16.dp, top = 40.dp)
                     .testTag("btn_use_photo")
             )
         }
