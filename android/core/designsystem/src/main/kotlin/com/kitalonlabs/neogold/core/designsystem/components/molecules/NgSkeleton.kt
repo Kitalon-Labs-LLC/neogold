@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private const val SHIMMER_SWEEP_WIDTH_MULTIPLIER = 1.6f
+
 /**
  * Loading placeholders (doc 6 Section 3.3: a screen that is still reading its data says so by
  * showing the shape of that data, and nothing else moves).
@@ -124,7 +126,7 @@ fun NgSkeletonBlock(
                 drawRect(color = base)
                 if (progress != null) {
                     // A single soft sweep, left to right, over a slightly darker base.
-                    val sweep = size.width * 1.6f
+                    val sweep = size.width * SHIMMER_SWEEP_WIDTH_MULTIPLIER
                     val startX = -sweep + progress * (size.width + sweep * 2f)
                     drawRect(
                         brush = Brush.linearGradient(

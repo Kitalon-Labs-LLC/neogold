@@ -20,11 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kitalonlabs.neogold.core.designsystem.theme.ButtonCornerRadius
-import com.kitalonlabs.neogold.core.designsystem.util.rememberNgHaptics
 import com.kitalonlabs.neogold.core.designsystem.theme.MinTouchTarget
 import com.kitalonlabs.neogold.core.designsystem.theme.PrimaryButtonHeight
 import com.kitalonlabs.neogold.core.designsystem.theme.YesNoButtonGap
 import com.kitalonlabs.neogold.core.designsystem.theme.YesNoButtonHeight
+import com.kitalonlabs.neogold.core.designsystem.util.rememberNgHaptics
 
 /**
  * NgPrimaryButton (doc 6 Section 4.1).
@@ -60,7 +60,8 @@ fun NgPrimaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)        ) {
+            .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
@@ -99,7 +100,8 @@ fun NgSecondaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)        ) {
+            .defaultMinSize(minWidth = MinTouchTarget, minHeight = MinTouchTarget)
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,

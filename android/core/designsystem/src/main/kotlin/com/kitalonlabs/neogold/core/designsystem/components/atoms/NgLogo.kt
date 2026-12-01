@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kitalonlabs.neogold.core.designsystem.theme.LightPrimary
 
+private val LogoGoldWordmarkColor = Color(0xFFD97706)
+
 /**
  * Official NeoGold Brand Logo Component.
  *
@@ -32,6 +34,7 @@ import com.kitalonlabs.neogold.core.designsystem.theme.LightPrimary
  * 3. Radiant Warm Gold (#F59E0B) camera aperture & newborn life silhouette
  */
 @Composable
+@Suppress("MagicNumber") // vector path coordinates in a 108x108 icon viewport
 fun NgLogoIcon(
     size: Dp = 64.dp,
     modifier: Modifier = Modifier
@@ -100,13 +103,49 @@ fun NgLogoIcon(
 
         // Aperture Blades
         val lightGold = Color(0xFFFBBF24)
-        val bladeStroke = Stroke(width = 1.2f * scale, cap = StrokeCap.Round)
-        drawLine(lightGold, Offset(54f * scale, 38f * scale), Offset(65f * scale, 45f * scale), strokeWidth = 1.2f * scale)
-        drawLine(lightGold, Offset(68f * scale, 46f * scale), Offset(70f * scale, 59f * scale), strokeWidth = 1.2f * scale)
-        drawLine(lightGold, Offset(68f * scale, 62f * scale), Offset(58f * scale, 69f * scale), strokeWidth = 1.2f * scale)
-        drawLine(lightGold, Offset(54f * scale, 70f * scale), Offset(43f * scale, 63f * scale), strokeWidth = 1.2f * scale)
-        drawLine(lightGold, Offset(40f * scale, 62f * scale), Offset(38f * scale, 49f * scale), strokeWidth = 1.2f * scale)
-        drawLine(lightGold, Offset(40f * scale, 46f * scale), Offset(50f * scale, 39f * scale), strokeWidth = 1.2f * scale)
+        val bladeWidth = 1.2f * scale
+        drawLine(
+            color = lightGold,
+            start = Offset(54f * scale, 38f * scale),
+            end = Offset(65f * scale, 45f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = lightGold,
+            start = Offset(68f * scale, 46f * scale),
+            end = Offset(70f * scale, 59f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = lightGold,
+            start = Offset(68f * scale, 62f * scale),
+            end = Offset(58f * scale, 69f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = lightGold,
+            start = Offset(54f * scale, 70f * scale),
+            end = Offset(43f * scale, 63f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = lightGold,
+            start = Offset(40f * scale, 62f * scale),
+            end = Offset(38f * scale, 49f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = lightGold,
+            start = Offset(40f * scale, 46f * scale),
+            end = Offset(50f * scale, 39f * scale),
+            strokeWidth = bladeWidth,
+            cap = StrokeCap.Round
+        )
 
         // Newborn silhouette
         drawCircle(
@@ -152,7 +191,7 @@ fun NgLogoHeader(
                     text = "Gold",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFD97706),
+                    color = LogoGoldWordmarkColor,
                     fontSize = 24.sp
                 )
             }
