@@ -65,7 +65,6 @@ fun S23SettingsScreen(
     onNavigateToAbout: () -> Unit = {},
     onNavigateToDeleteData: () -> Unit = {},
     onNavigateToResearch: (() -> Unit)? = null,
-    onNavigateToSampleResult: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var selectedLang by remember(currentLanguage) { mutableStateOf(currentLanguage) }
@@ -386,24 +385,6 @@ fun S23SettingsScreen(
         HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.SpacingMd))
 
         // Navigation Links
-        if (onNavigateToSampleResult != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onNavigateToSampleResult)
-                    .testTag("link_sample_result")
-                    .padding(vertical = Dimens.SpacingMd),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_view_sample_result),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-
         if (onNavigateToResearch != null) {
             Row(
                 modifier = Modifier

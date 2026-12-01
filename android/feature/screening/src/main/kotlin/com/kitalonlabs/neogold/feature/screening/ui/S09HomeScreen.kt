@@ -45,6 +45,7 @@ import com.kitalonlabs.neogold.core.designsystem.components.atoms.NgIcons
 import com.kitalonlabs.neogold.core.designsystem.components.atoms.NgLogoIcon
 import com.kitalonlabs.neogold.core.designsystem.components.atoms.NgPrimaryButton
 import com.kitalonlabs.neogold.core.designsystem.components.molecules.NgBottomActionBar
+import com.kitalonlabs.neogold.core.designsystem.components.molecules.NgExperimentalBanner
 import com.kitalonlabs.neogold.core.designsystem.theme.CardCornerRadius
 import com.kitalonlabs.neogold.core.designsystem.theme.ResultButtonHeight
 import java.time.Instant
@@ -79,7 +80,6 @@ fun S09HomeScreen(
     onSettingsClicked: () -> Unit,
     onRecheckClicked: (sessionId: String) -> Unit = {},
     onResearchClicked: (() -> Unit)? = null,
-    onViewSampleResult: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -155,12 +155,8 @@ fun S09HomeScreen(
                 .padding(top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Hidden zero-size node for test tag compatibility
-            Box(
-                modifier = Modifier
-                    .testTag("home_experimental_banner")
-                    .size(0.dp)
-            )
+            // Experimental label (NG-022)
+            NgExperimentalBanner(modifier = Modifier.testTag("home_experimental_banner"))
 
             ReadinessCard()
 
@@ -198,16 +194,6 @@ fun S09HomeScreen(
                 tag = "btn_screening_log",
                 onClick = onScreeningLogClicked
             )
-
-            if (onViewSampleResult != null) {
-                HomeActionCard(
-                    icon = NgIcons.CheckCircle,
-                    title = stringResource(R.string.home_view_sample_result),
-                    subtitle = stringResource(R.string.home_view_sample_result_desc),
-                    tag = "btn_view_sample_result",
-                    onClick = onViewSampleResult
-                )
-            }
 
             if (onResearchClicked != null) {
                 HomeActionCard(

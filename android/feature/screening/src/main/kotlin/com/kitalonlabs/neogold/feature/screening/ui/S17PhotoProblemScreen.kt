@@ -54,7 +54,6 @@ fun S17PhotoProblemScreen(
     onRetake: () -> Unit,
     onFallbackToBloodTest: () -> Unit,
     onBack: () -> Unit,
-    onViewSampleResult: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val isFinalAttempt = attempt >= 3
@@ -246,19 +245,6 @@ fun S17PhotoProblemScreen(
                             text = stringResource(R.string.btn_retake),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-
-                if (onViewSampleResult != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    androidx.compose.material3.TextButton(
-                        onClick = onViewSampleResult,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = stringResource(R.string.retake_skip_to_sample),
-                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }

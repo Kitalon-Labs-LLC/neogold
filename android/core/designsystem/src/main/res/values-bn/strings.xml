@@ -55,7 +55,6 @@
 
     <!-- Navigation & UI Labels -->
     <string name="btn_continue">চালিয়ে যান</string>
-    <string name="btn_skip_card_scan">কার্ড স্ক্যান বাদ দিন (ডিফল্ট কার্ড)</string>
     <string name="btn_back">পেছনে</string>
     <string name="btn_next">পরবর্তী</string>
     <string name="btn_yes">হ্যাঁ</string>
@@ -109,10 +108,6 @@
     <string name="settings_theme_system">সিস্টেমের মতো</string>
     <string name="settings_theme_light">লাইট মোড</string>
     <string name="settings_theme_dark">ডার্ক মোড</string>
-    <string name="settings_view_sample_result">নমুনা ফলাফল স্ক্রীন দেখুন</string>
-    <string name="home_view_sample_result">নমুনা ফলাফল স্ক্রীন দেখুন</string>
-    <string name="home_view_sample_result_desc">সম্পূর্ণ স্ক্রিনিং ফলাফল কেমন দেখায় তা পরীক্ষা করুন</string>
-    <string name="retake_skip_to_sample">সম্পূর্ণ ফলাফল দেখুন (ডেমো)</string>
     <string name="settings_language">ভাষা</string>
     <string name="settings_retention_days">স্ক্রিনিং লগ সংরক্ষণের মেয়াদ (%d দিন)</string>
     <string name="settings_keep_log">ডিভাইসে স্ক্রিনিং লগ রাখুন</string>

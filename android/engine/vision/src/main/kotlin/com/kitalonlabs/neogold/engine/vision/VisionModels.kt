@@ -28,13 +28,13 @@ enum class QualityReasonCode {
  */
 data class QualityThresholds(
     val maxCardAngleDegrees: Double = 20.0,
-    val maxPatchNonuniformityDelta: Double = 5.0,
+    val maxPatchNonuniformityDelta: Double = 2.0,
     val minBlurLaplacianVariance: Double = 100.0,
     val maxGlarePixelFraction: Double = 0.02,
     val minExposureMidGray: Double = 40.0,
     val maxExposureMidGray: Double = 215.0,
-    val maxLightUniformityDelta: Double = 5.0,
-    val maxCorrectionResidualDeltaE: Double = 5.0,
+    val maxLightUniformityDelta: Double = 2.0,
+    val maxCorrectionResidualDeltaE: Double = 3.0,
     // Skin plausibility thresholds
     val minSkinL: Double = 25.0,
     val maxSkinL: Double = 85.0,
@@ -61,13 +61,13 @@ data class QualityThresholds(
 
             return QualityThresholds(
                 maxCardAngleDegrees = getDouble("maxCardAngleDegrees", 20.0),
-                maxPatchNonuniformityDelta = getDouble("maxPatchNonuniformityDelta", 5.0),
+                maxPatchNonuniformityDelta = getDouble("maxPatchNonuniformityDelta", 2.0),
                 minBlurLaplacianVariance = getDouble("minBlurLaplacianVariance", 100.0),
                 maxGlarePixelFraction = getDouble("maxGlarePixelFraction", 0.02),
                 minExposureMidGray = getDouble("minExposureMidGray", 40.0),
                 maxExposureMidGray = getDouble("maxExposureMidGray", 215.0),
-                maxLightUniformityDelta = getDouble("maxLightUniformityDelta", 5.0),
-                maxCorrectionResidualDeltaE = getDouble("maxCorrectionResidualDeltaE", 5.0),
+                maxLightUniformityDelta = getDouble("maxLightUniformityDelta", 2.0),
+                maxCorrectionResidualDeltaE = getDouble("maxCorrectionResidualDeltaE", 3.0),
                 minSkinL = getDouble("minSkinL", 25.0),
                 maxSkinL = getDouble("maxSkinL", 85.0),
                 minSkinA = getDouble("minSkinA", 3.0),

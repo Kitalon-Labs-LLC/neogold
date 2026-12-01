@@ -212,8 +212,7 @@ class MainActivity : FragmentActivity() {
                     DisposableEffect(navController) {
                         val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
                             val secure = SecureScreenHelper.isDestinationSecure(destination.route)
-                            val disableSecure = BuildConfig.DEBUG && intent.getBooleanExtra("DISABLE_FLAG_SECURE", false)
-                            SecureScreenHelper.setSecureScreen(window, if (disableSecure) false else secure)
+                            SecureScreenHelper.setSecureScreen(window, secure)
                         }
                         navController.addOnDestinationChangedListener(listener)
                         onDispose {
@@ -555,13 +554,10 @@ fun NeoGoldNavHost(
 
     val integrity = assets.integrity
     val bundleUsable = integrity.isScreeningAllowed
-    val debugRoute = if (BuildConfig.DEBUG) {
-        (context as? android.app.Activity)?.intent?.getStringExtra("DEBUG_ROUTE")
-    } else null
 
     NavHost(
         navController = navController,
-        startDestination = debugRoute ?: firstRun.startDestination,
+        startDestination = firstRun.startDestination,
         modifier = modifier
     ) {
         // Research runs only on files that passed the startup check (BUG-2026-007, TC-SEC-09).
@@ -580,7 +576,7 @@ fun NeoGoldNavHost(
         ) = composable(route) { entry ->
             when {
                 !bundleUsable -> IntegrityBlockedScreen(integrity)
-                !triageEnabled && debugRoute == null -> {
+                !triageEnabled -> {
                     androidx.compose.runtime.LaunchedEffect(Unit) {
                         navController.navigate(Destinations.S09_HOME) { popUpTo(0) }
                     }
@@ -588,14 +584,10 @@ fun NeoGoldNavHost(
                 }
                 // A screening that was lost (the process was restarted) cannot go on; Home is where the worker starts again
                 screening == null -> {
-                    if (debugRoute != null) {
-                        content(entry)
-                    } else {
-                        androidx.compose.runtime.LaunchedEffect(Unit) {
-                            navController.navigate(Destinations.S09_HOME) { popUpTo(0) }
-                        }
-                        Box(modifier = Modifier.fillMaxSize())
+                    androidx.compose.runtime.LaunchedEffect(Unit) {
+                        navController.navigate(Destinations.S09_HOME) { popUpTo(0) }
                     }
+                    Box(modifier = Modifier.fillMaxSize())
                 }
                 else -> content(entry)
             }
@@ -646,15 +638,7 @@ fun NeoGoldNavHost(
                     state = state,
                     onContinue = { batchId ->
                         scannedBatchId = batchId
-                        coroutineScope.launch {
-                            val caps = DeviceChecker.checkDevice(context).capabilities
-                            onboarding.qualification.autoQualify(caps, batchId)
-                            dataStore.setOnboardingComplete(true)
-                            qualifiedForScreening = true
-                            navController.navigate(Destinations.S09_HOME) {
-                                popUpTo(0)
-                            }
-                        }
+                        navController.navigate(Destinations.S07_QUALIFICATION)
                     },
                     requalification = firstRun.requalification
                 )
@@ -664,31 +648,52 @@ fun NeoGoldNavHost(
         }
 
         researchComposable(Destinations.S07_QUALIFICATION) {
-            val batchId = scannedBatchId ?: "NG-2026-001"
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                val caps = DeviceChecker.checkDevice(context).capabilities
-                onboarding.qualification.autoQualify(caps, batchId)
-                dataStore.setOnboardingComplete(true)
-                qualifiedForScreening = true
-                navController.navigate(Destinations.S09_HOME) {
-                    popUpTo(0)
+            val batchId = scannedBatchId
+            if (batchId == null) {
+                // The flow was interrupted (the app was closed and reopened here): start again from the card.
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    navController.navigate(Destinations.S06_CARD_SCAN) {
+                        popUpTo(Destinations.S06_CARD_SCAN) { inclusive = true }
+                    }
                 }
+                Box(modifier = Modifier.fillMaxSize())
+            } else {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                val state = remember(batchId) {
+                    QualificationState(
+                        service = onboarding.qualification,
+                        capabilities = DeviceChecker.checkDevice(context).capabilities,
+                        cardBatchId = batchId,
+                        scope = scope
+                    )
+                }
+                com.kitalonlabs.neogold.feature.onboarding.S07QualificationScreen(
+                    state = state,
+                    onQualificationComplete = { res ->
+                        lastQualificationResult = res
+                        navController.navigate(Destinations.S08_QUALIFICATION_RESULT)
+                    }
+                )
             }
-            Box(modifier = Modifier.fillMaxSize())
         }
 
         composable(Destinations.S08_QUALIFICATION_RESULT) {
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                val batchId = scannedBatchId ?: "NG-2026-001"
-                val caps = DeviceChecker.checkDevice(context).capabilities
-                onboarding.qualification.autoQualify(caps, batchId)
-                dataStore.setOnboardingComplete(true)
-                qualifiedForScreening = true
-                navController.navigate(Destinations.S09_HOME) {
-                    popUpTo(0)
-                }
+            val result = lastQualificationResult
+            if (result != null) {
+                com.kitalonlabs.neogold.feature.onboarding.S08QualificationResultScreen(
+                    result = result,
+                    onGetStarted = {
+                        coroutineScope.launch {
+                            dataStore.setActiveDeviceProfileId(result.profile.id)
+                            dataStore.setOnboardingComplete(true)
+                        }
+                        qualifiedForScreening = result.isQualified
+                        navController.navigate(Destinations.S09_HOME) { popUpTo(0) }
+                    }
+                )
+            } else {
+                Box(modifier = Modifier.fillMaxSize())
             }
-            Box(modifier = Modifier.fillMaxSize())
         }
 
         // S09 Home
@@ -697,15 +702,6 @@ fun NeoGoldNavHost(
                 val now = System.currentTimeMillis()
                 dueRechecks = db.screeningSessionDao().getDueRechecks(now)
                 logSessions = db.screeningSessionDao().getSessionsByMode("SCREENING")
-
-                if (!qualifiedForScreening) {
-                    val profile = db.deviceProfileDao().getActiveProfile()
-                    if (profile == null || profile.qualification != "QUALIFIED") {
-                        val caps = DeviceChecker.checkDevice(context).capabilities
-                        onboarding.qualification.autoQualify(caps, "NG-2026-001")
-                    }
-                    qualifiedForScreening = true
-                }
             }
 
             val todayCount = remember(logSessions) {
@@ -734,9 +730,6 @@ fun NeoGoldNavHost(
                 onRecheckClicked = { _ -> startScreening() },
                 onResearchClicked = {
                     navController.navigate(Destinations.R01_RESEARCH_UNLOCK)
-                },
-                onViewSampleResult = {
-                    navController.navigate(Destinations.S20_SAMPLE_RESULT)
                 }
             )
         }
@@ -903,9 +896,6 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
-                },
-                onViewSampleResult = {
-                    navController.navigate(Destinations.S20_SAMPLE_RESULT)
                 }
             )
         }
@@ -1048,26 +1038,6 @@ fun NeoGoldNavHost(
             }
         }
 
-        composable(Destinations.S20_SAMPLE_RESULT) {
-            S20ResultScreen(
-                action = TriageUiAction.NO_FURTHER_ACTION,
-                nextStepText = stringResource(com.kitalonlabs.neogold.core.designsystem.R.string.next_no_further),
-                reasonText = null,
-                estimatedLow = 8.5,
-                estimatedHigh = 10.8,
-                threshold = 15.0,
-                recheckHours = 48,
-                triageEnabled = true,
-                appVersion = appVersion,
-                modelVersion = assets.modelVersion.orEmpty().ifBlank { "2026.10-ridge" },
-                configVersion = assets.triageConfig?.configVersion.orEmpty().ifBlank { "2026.10-aap2022" },
-                cardBatchId = "NG-2026-001",
-                onSaveToLog = { _ ->
-                    navController.popBackStack()
-                }
-            )
-        }
-
         // S21 to S25 Log & Settings
         composable(Destinations.S21_LOG) {
             androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -1158,8 +1128,7 @@ fun NeoGoldNavHost(
                 onNavigateToDeleteData = {
                     navController.navigate(Destinations.S25_DELETE_DATA)
                 },
-                onNavigateToResearch = { navController.navigate(Destinations.R01_RESEARCH_UNLOCK) },
-                onNavigateToSampleResult = { navController.navigate(Destinations.S20_SAMPLE_RESULT) }
+                onNavigateToResearch = { navController.navigate(Destinations.R01_RESEARCH_UNLOCK) }
             )
         }
 

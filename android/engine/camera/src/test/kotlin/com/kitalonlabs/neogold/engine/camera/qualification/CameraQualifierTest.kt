@@ -53,16 +53,16 @@ class CameraQualifierTest {
             cardBatchId = "NG-2026-001"
         )
 
-        // TC-DEV-02: Repeatability < 3.0
-        assertThat(result.repeatabilityDe).isLessThan(3.0)
+        // TC-DEV-02: Repeatability < 1.5
+        assertThat(result.repeatabilityDe).isLessThan(1.5)
         assertThat(result.repeatabilityPassed).isTrue()
 
-        // TC-DEV-03: Uniformity < 5.0
-        assertThat(result.uniformityDe).isLessThan(5.0)
+        // TC-DEV-03: Uniformity < 2.0
+        assertThat(result.uniformityDe).isLessThan(2.0)
         assertThat(result.uniformityPassed).isTrue()
 
-        // TC-DEV-04: Accuracy < 5.0
-        assertThat(result.accuracyDe).isLessThan(5.0)
+        // TC-DEV-04: Accuracy < 3.0
+        assertThat(result.accuracyDe).isLessThan(3.0)
         assertThat(result.accuracyPassed).isTrue()
 
         // Overall status QUALIFIED
@@ -91,9 +91,9 @@ class CameraQualifierTest {
     @Test
     fun tcDev05_localProcessingFailsPhone() {
         // TC-DEV-05: Force duplicate patch mismatch (e.g. HDR / local tone mapping)
-        val photo1 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 9.8))
-        val photo2 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 10.2))
-        val photo3 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 10.0))
+        val photo1 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 3.8))
+        val photo2 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 4.2))
+        val photo3 = renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 4.0))
 
         val result = qualifier.qualifyCamera(
             batchReference = nominalReference,
@@ -104,7 +104,7 @@ class CameraQualifierTest {
 
         // Uniformity fails
         assertThat(result.uniformityPassed).isFalse()
-        assertThat(result.uniformityDe).isGreaterThan(5.0)
+        assertThat(result.uniformityDe).isGreaterThan(2.0)
         assertThat(result.status).isEqualTo(QualificationStatus.RESEARCH_ONLY)
         assertThat(result.isQualified).isFalse()
         assertThat(result.profile.qualification).isEqualTo(QualificationStatus.RESEARCH_ONLY)
@@ -210,9 +210,9 @@ class CameraQualifierTest {
 
         // Fail case
         val failPhotos = listOf(
-            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 9.5)),
-            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 9.5)),
-            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 9.5))
+            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 4.0)),
+            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 4.0)),
+            renderer.renderFrame(SyntheticRenderConfig(duplicateMismatchDeltaE = 4.0))
         )
         val failResult = qualifier.qualifyCamera(
             batchReference = nominalReference,
