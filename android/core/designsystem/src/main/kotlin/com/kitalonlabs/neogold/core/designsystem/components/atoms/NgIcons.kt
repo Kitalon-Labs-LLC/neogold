@@ -1,6 +1,7 @@
 package com.kitalonlabs.neogold.core.designsystem.components.atoms
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
@@ -425,6 +426,43 @@ object NgIcons {
             curveToRelative(0f, -0.55f, 0.45f, -1f, 1f, -1f)
             reflectiveCurveToRelative(1f, 0.45f, 1f, 1f)
             curveToRelative(0f, 3.31f, -2.69f, 6f, -6f, 6f)
+            close()
+        }.build()
+    }
+
+    /**
+     * Photo icon for "Choose a photo from the phone": a framed picture with a sun and a mountain.
+     */
+    val Gallery: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Gallery",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).path(fill = SolidColor(Color.White), pathFillType = PathFillType.EvenOdd) {
+            moveTo(3f, 3f)
+            horizontalLineToRelative(18f)
+            verticalLineToRelative(18f)
+            horizontalLineToRelative(-18f)
+            close()
+            moveTo(5f, 5f)
+            verticalLineToRelative(14f)
+            horizontalLineToRelative(14f)
+            verticalLineTo(5f)
+            close()
+        }.path(fill = SolidColor(Color.White)) {
+            moveTo(8.5f, 7f)
+            curveToRelative(-0.83f, 0f, -1.5f, 0.67f, -1.5f, 1.5f)
+            reflectiveCurveToRelative(0.67f, 1.5f, 1.5f, 1.5f)
+            reflectiveCurveToRelative(1.5f, -0.67f, 1.5f, -1.5f)
+            reflectiveCurveToRelative(-0.67f, -1.5f, -1.5f, -1.5f)
+            close()
+            moveTo(6f, 17f)
+            lineTo(9.5f, 12.5f)
+            lineTo(12f, 15.5f)
+            lineTo(14f, 13f)
+            lineTo(18f, 17f)
             close()
         }.build()
     }

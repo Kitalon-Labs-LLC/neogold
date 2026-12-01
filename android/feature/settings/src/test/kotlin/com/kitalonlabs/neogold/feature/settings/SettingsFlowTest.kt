@@ -49,6 +49,23 @@ class SettingsFlowTest {
     }
 
     /**
+     * Tests theme mode switch in settings (System default, Dark, Light).
+     */
+    @Test
+    fun testThemeModeSwitchInSettings() = runTest {
+        assertThat(dataStore.themeMode.first()).isEqualTo("system")
+
+        dataStore.setThemeMode("dark")
+        assertThat(dataStore.themeMode.first()).isEqualTo("dark")
+
+        dataStore.setThemeMode("light")
+        assertThat(dataStore.themeMode.first()).isEqualTo("light")
+
+        dataStore.setThemeMode("system")
+        assertThat(dataStore.themeMode.first()).isEqualTo("system")
+    }
+
+    /**
      * TC-ONB-05: About and model card (FR-32, NG-027, NG-033).
      * S24 shows model card summary, data sources, limitations, versions, and license list.
      */

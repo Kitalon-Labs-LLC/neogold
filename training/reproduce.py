@@ -14,10 +14,11 @@ import json
 import sys
 from pathlib import Path
 
-# Add training directory to sys.path
+# Add training directory and repo root to sys.path
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
+sys.path.insert(0, str(REPO_ROOT))
 
 from neogold_train.pipeline import run_training_pipeline
 

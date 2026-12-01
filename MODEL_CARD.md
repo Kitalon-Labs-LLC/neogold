@@ -28,8 +28,8 @@
 ---
 
 ## 3. Training and Evaluation Data Summary
-- **Total Samples:** 225
-- **Total Participants:** 150
+- **Total Samples:** 3150
+- **Total Participants:** 2100
 - **Data Split:** 60% Train, 20% Calibration, 20% Test (grouped strictly by participant, zero leakage).
 - **Populations Represented:** Synthetic bench phantoms (Fitzpatrick IV-VI)
 - **Device Classes Tested:** Benchmark camera Helio G85, Floor Android Go 2GB, Redmi 14C
@@ -40,29 +40,29 @@
 
 | Metric | Test Set Value | Target / Specification |
 |---|---|---|
-| **Mean Absolute Error (MAE)** | **0.82 mg/dL** | < 2.0 mg/dL |
-| **Root Mean Squared Error (RMSE)** | **1.03 mg/dL** | < 2.5 mg/dL |
-| **Pearson Correlation ($r$)** | **0.975** | $\ge 0.85$ (BiliCam: 0.91) |
-| **90% Interval Coverage (TC-EST-05)** | **97.7%** | $\ge 85.0\%$ target |
-| **Mean Interval Width** | **4.02 mg/dL** | Conformal residual quantile |
-| **Bland-Altman Mean Bias** | **-0.14 mg/dL** | $\approx 0.0$ mg/dL |
-| **Bland-Altman 95% LoA** | **[-2.16, +1.87] mg/dL** | $\pm 1.96 \text{ SD}$ |
+| **Mean Absolute Error (MAE)** | **0.81 mg/dL** | < 2.0 mg/dL |
+| **Root Mean Squared Error (RMSE)** | **1.04 mg/dL** | < 2.5 mg/dL |
+| **Pearson Correlation ($r$)** | **0.974** | $\ge 0.85$ (BiliCam: 0.91) |
+| **90% Interval Coverage (TC-EST-05)** | **91.8%** | $\ge 85.0\%$ target |
+| **Mean Interval Width** | **3.77 mg/dL** | Conformal residual quantile |
+| **Bland-Altman Mean Bias** | **+0.01 mg/dL** | $\approx 0.0$ mg/dL |
+| **Bland-Altman 95% LoA** | **[-2.03, +2.04] mg/dL** | $\pm 1.96 \text{ SD}$ |
 
 ### 4.1 Subgroup Performance by Skin Tone
 
 | Skin Tone Group | Sample Count | MAE (mg/dL) | Pearson $r$ | 90% Coverage |
 |---|---|---|---|---|
-| Fitzpatrick IV | 14 | 0.81 | 0.985 | 100.0% |
-| Fitzpatrick V | 16 | 0.89 | 0.973 | 93.8% |
-| Fitzpatrick VI | 14 | 0.77 | 0.976 | 100.0% |
+| Fitzpatrick IV | 186 | 0.74 | 0.978 | 94.1% |
+| Fitzpatrick V | 239 | 0.85 | 0.973 | 91.2% |
+| Fitzpatrick VI | 206 | 0.83 | 0.979 | 90.3% |
 
 ### 4.2 Subgroup Performance by Device Hardware
 
 | Device Model | Sample Count | MAE (mg/dL) | Pearson $r$ | 90% Coverage |
 |---|---|---|---|---|
-| Entry-Redmi14C | 16 | 0.89 | 0.973 | 93.8% |
-| Floor-AndroidGo-2GB | 14 | 0.81 | 0.985 | 100.0% |
-| Reference-HelioG85 | 14 | 0.77 | 0.976 | 100.0% |
+| Entry-Redmi14C | 239 | 0.85 | 0.973 | 91.2% |
+| Floor-AndroidGo-2GB | 186 | 0.74 | 0.978 | 94.1% |
+| Reference-HelioG85 | 206 | 0.83 | 0.979 | 90.3% |
 
 ---
 
