@@ -49,6 +49,9 @@ interface NeoGoldDataStore {
     val crashReportingOptIn: Flow<Boolean>
     suspend fun setCrashReportingOptIn(optIn: Boolean)
 
+    val themeMode: Flow<String>
+    suspend fun setThemeMode(mode: String)
+
     suspend fun clearAll()
 }
 
@@ -182,6 +185,16 @@ class DefaultNeoGoldDataStore(
         }
     }
 
+    override val themeMode: Flow<String> = dataStore.data.map { prefs ->
+        prefs[KEY_THEME_MODE] ?: DEFAULT_THEME_MODE
+    }
+
+    override suspend fun setThemeMode(mode: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_THEME_MODE] = mode
+        }
+    }
+
     override suspend fun clearAll() {
         dataStore.edit { prefs ->
             prefs.clear()
@@ -200,9 +213,11 @@ class DefaultNeoGoldDataStore(
         val KEY_APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
         val KEY_MEASUREMENT_DIGITS = stringPreferencesKey("measurement_digits")
         val KEY_CRASH_REPORTING_OPT_IN = booleanPreferencesKey("crash_reporting_opt_in")
+        val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
 
         const val DEFAULT_SAFETY_ACK_VERSION = 0
         const val DEFAULT_ONBOARDING_COMPLETE = false
+        const val DEFAULT_THEME_MODE = "system"
         const val DEFAULT_SCREENING_RETENTION_DAYS = 180
         const val MIN_SCREENING_RETENTION_DAYS = 30
         const val MAX_SCREENING_RETENTION_DAYS = 365

@@ -59,6 +59,7 @@ import com.kitalonlabs.neogold.core.designsystem.theme.NeoGoldTheme
 import com.kitalonlabs.neogold.core.security.applock.AppLockManager
 import com.kitalonlabs.neogold.core.security.crash.CrashReportManager
 import com.kitalonlabs.neogold.core.security.privacy.SecureScreenHelper
+import com.kitalonlabs.neogold.engine.camera.GalleryPhotoLoader
 import com.kitalonlabs.neogold.engine.camera.device.DeviceChecker
 import com.kitalonlabs.neogold.engine.camera.model.CaptureMetadata
 import com.kitalonlabs.neogold.engine.camera.ui.CameraPermissionState
@@ -105,6 +106,7 @@ import com.kitalonlabs.neogold.storage.StorageState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : FragmentActivity() {
 
@@ -136,6 +138,23 @@ class MainActivity : FragmentActivity() {
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
     ) { uri -> pendingExportPick.deliver(uri) }
     private val exportPicker = ExportPicker(pendingExportPick) { exportPickerLauncher.launch(it) }
+
+    /**
+     * A photo already on the phone, picked with the system picker: no storage permission is asked for and nothing is
+     * written, the picker only hands over a read-only URI (doc 8 Section 6.1).
+     *
+     * The picker is started with a small request code and answered in [onActivityResult], like the camera permission
+     * above: the app resolves androidx.fragment 1.2.5, and the activity-result registry's request codes make
+     * FragmentActivity throw "Can only use lower 16 bits for requestCode" (BUG-2026-083 item 30).
+     */
+    private val galleryPicker: GalleryPhotoPicker = GalleryPhotoPicker {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, GALLERY_REQUEST_CODE)
+    }
 
     /** Whether the camera may be used. The screens that open it read this through [LocalCameraPermission]. */
     private var cameraGranted by mutableStateOf(false)
@@ -176,8 +195,14 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val cameraPermission = remember(cameraGranted) { cameraPermissionState() }
+            val themeMode by dataStore.themeMode.collectAsState(initial = "system")
+            val isDarkTheme = when (themeMode) {
+                "dark" -> true
+                "light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
             CompositionLocalProvider(LocalCameraPermission provides cameraPermission) {
-                NeoGoldTheme {
+                NeoGoldTheme(darkTheme = isDarkTheme) {
                     val navController = rememberNavController()
                     val isLocked by appLockManager.isLocked.collectAsState()
                     var showCrashDialog by remember {
@@ -263,7 +288,8 @@ class MainActivity : FragmentActivity() {
                                             researchCaptureSetup = { container.researchCaptureSetup(state.database) },
                                             researchCardStatus = { container.researchCardStatus(state.database) },
                                             researchExport = container.researchExportManager(state.database),
-                                            exportPicker = exportPicker
+                                            exportPicker = exportPicker,
+                                            galleryPicker = galleryPicker
                                         )
                                     }
                                 }
@@ -307,12 +333,20 @@ class MainActivity : FragmentActivity() {
         if (appLockManager.onActivityResult(requestCode, resultCode)) {
             return
         }
+        if (requestCode == GALLERY_REQUEST_CODE) {
+            // null when the worker backed out of the picker: nothing is decoded and no screen changes
+            galleryPicker.deliver(if (resultCode == RESULT_OK) data?.data else null)
+            return
+        }
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
 
     private companion object {
         const val CAMERA_REQUEST_CODE = 41
+
+        /** Below 65536, the largest request code FragmentActivity accepts (see [galleryPicker]). */
+        const val GALLERY_REQUEST_CODE = 42
     }
 }
 
@@ -445,6 +479,7 @@ fun NeoGoldNavHost(
     researchCardStatus: suspend () -> CardTrustStatus,
     researchExport: ResearchExportManager,
     exportPicker: ExportPicker,
+    galleryPicker: GalleryPhotoPicker,
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -486,9 +521,35 @@ fun NeoGoldNavHost(
     var screening by screeningHolder::flow
     var pendingPhoto by remember { mutableStateOf<Pair<ImageFrame, CaptureMetadata?>?>(null) }
 
+    /**
+     * A photo the health worker picked from the phone is read into memory and analysed exactly like a camera photo: same
+     * downsample, same card, same quality gate, same triage decision. Nothing of it is written to disk (doc 8 Section 2).
+     * A file that cannot be read as an image goes to the retake screen, which says what a usable photo needs.
+     */
+    fun usePhotoFromPhone(leavingRoute: String) {
+        galleryPicker.pick { uri ->
+            coroutineScope.launch {
+                val frame = withContext(Dispatchers.IO) {
+                    GalleryPhotoLoader.load { context.contentResolver.openInputStream(uri) }
+                }
+                if (frame == null) {
+                    navController.navigate(Destinations.S17_PHOTO_PROBLEM)
+                } else {
+                    pendingPhoto = frame to null
+                    navController.navigate(Destinations.S19_ANALYZING) {
+                        popUpTo(leavingRoute) { inclusive = true }
+                    }
+                }
+            }
+        }
+    }
+
     // Log & Session detail state
     var selectedSessionIdForDetail by remember { mutableStateOf<String?>(null) }
     var logSessions by remember { mutableStateOf<List<ScreeningSessionEntity>>(emptyList()) }
+    // True until the first read of the screening log returns, so the log can show placeholders
+    // instead of claiming the health worker has no screenings.
+    var isLogLoading by remember { mutableStateOf(true) }
     var dueRechecks by remember { mutableStateOf<List<ScreeningSessionEntity>>(emptyList()) }
 
     val integrity = assets.integrity
@@ -657,6 +718,7 @@ fun NeoGoldNavHost(
             S09HomeScreen(
                 triageEnabled = triageEnabled,
                 todayScreeningsCount = todayCount,
+                totalScreeningsCount = logSessions.size,
                 dueRechecks = dueRechecks,
                 onNewScreeningClicked = startScreening,
                 onScreeningLogClicked = {
@@ -665,7 +727,10 @@ fun NeoGoldNavHost(
                 onSettingsClicked = {
                     navController.navigate(Destinations.S23_SETTINGS)
                 },
-                onRecheckClicked = { _ -> startScreening() }
+                onRecheckClicked = { _ -> startScreening() },
+                onResearchClicked = {
+                    navController.navigate(Destinations.R01_RESEARCH_UNLOCK)
+                }
             )
         }
 
@@ -791,7 +856,8 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onChoosePhoto = { usePhotoFromPhone(Destinations.S15_CAPTURE_GUIDE) }
             )
         }
 
@@ -806,7 +872,8 @@ fun NeoGoldNavHost(
                 },
                 onBack = {
                     navController.popBackStack()
-                }
+                },
+                onChoosePhoto = { usePhotoFromPhone(Destinations.S16_CAMERA) }
             )
         }
 
@@ -974,10 +1041,16 @@ fun NeoGoldNavHost(
         // S21 to S25 Log & Settings
         composable(Destinations.S21_LOG) {
             androidx.compose.runtime.LaunchedEffect(Unit) {
-                logSessions = db.screeningSessionDao().getSessionsByMode("SCREENING")
+                isLogLoading = true
+                try {
+                    logSessions = db.screeningSessionDao().getSessionsByMode("SCREENING")
+                } finally {
+                    isLogLoading = false
+                }
             }
             S21LogScreen(
                 sessions = logSessions,
+                isLoading = isLogLoading,
                 onSessionSelected = { sessionId ->
                     selectedSessionIdForDetail = sessionId
                     navController.navigate(Destinations.S22_SESSION_DETAIL)
@@ -1014,6 +1087,7 @@ fun NeoGoldNavHost(
         composable(Destinations.S23_SETTINGS) {
             val currentLang by dataStore.language.collectAsState(initial = "bn")
             val currentDigits by dataStore.measurementDigits.collectAsState(initial = "western")
+            val currentTheme by dataStore.themeMode.collectAsState(initial = "system")
             val retentionDays by dataStore.screeningRetentionDays.collectAsState(initial = 90)
             val keepLog by dataStore.keepScreeningLog.collectAsState(initial = true)
             val appLock by dataStore.appLockEnabled.collectAsState(initial = false)
@@ -1022,6 +1096,7 @@ fun NeoGoldNavHost(
             com.kitalonlabs.neogold.feature.settings.S23SettingsScreen(
                 currentLanguage = currentLang,
                 currentDigits = currentDigits,
+                currentThemeMode = currentTheme,
                 retentionDays = retentionDays,
                 keepLog = keepLog,
                 appLockEnabled = appLock,
@@ -1031,6 +1106,9 @@ fun NeoGoldNavHost(
                 },
                 onDigitsChanged = { digits ->
                     coroutineScope.launch { dataStore.setMeasurementDigits(digits) }
+                },
+                onThemeModeChanged = { mode ->
+                    coroutineScope.launch { dataStore.setThemeMode(mode) }
                 },
                 onRetentionDaysChanged = { days ->
                     coroutineScope.launch { dataStore.setScreeningRetentionDays(days) }

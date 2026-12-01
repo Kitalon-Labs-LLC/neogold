@@ -104,6 +104,10 @@
 
     <!-- Settings S23 to S25 -->
     <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light mode</string>
+    <string name="settings_theme_dark">Dark mode</string>
     <string name="settings_language">Language</string>
     <string name="settings_retention_days">Screening log retention (%d days)</string>
     <string name="settings_keep_log">Keep local screening log</string>
@@ -158,10 +162,16 @@
     <string name="home_title">NeoGold</string>
     <string name="home_btn_new_screening">New screening</string>
     <string name="home_today_screenings">Today: %d screenings</string>
+    <string name="home_total_screenings">Total: %d completed</string>
     <string name="home_rechecks_due_count">%d recheck due</string>
     <string name="home_rechecks_due_at">Recheck due at %s</string>
     <string name="home_no_rechecks">No rechecks due today</string>
     <string name="home_screening_log">Screening log</string>
+    <string name="home_screening_log_subtitle">Browse patient records &amp; triage history</string>
+    <string name="home_research_study">Research &amp; Clinical Study</string>
+    <string name="home_research_study_desc">Protocol enrollment &amp; lab data sync</string>
+    <string name="home_status_ready">System Active &amp; Calibrated</string>
+    <string name="home_status_guideline">AAP-2022 Guidelines • Real-time TSB Estimation</string>
     <string name="home_card_valid">Card batch %1$s valid until %2$s</string>
 
     <!-- S10 Birth time & Stepper -->
@@ -269,4 +279,20 @@
     <string name="about_data_sources_unknown">Data sources: not available.</string>
     <string name="about_unavailable">unavailable</string>
     <string name="about_model_note">%1$s</string>
+
+    <!-- Photo already on the phone -->
+    <string name="btn_open_gallery">Choose a photo from the phone</string>
+    <string name="capture_guide_gallery_hint">The photo must show the card flat on the chest, taken about 20 cm away.</string>
+    <string name="camera_gallery_short">Photo on phone</string>
+
+    <!-- S09 home summary tiles -->
+    <string name="home_stat_today">Screenings today</string>
+    <string name="home_stat_total">Completed in total</string>
+    <string name="home_section_records">Records</string>
+
+    <!-- S19 analyzing steps -->
+    <string name="analyzing_step_card">Reading the colour card</string>
+    <string name="analyzing_step_skin">Checking the skin colour</string>
+    <string name="analyzing_step_compare">Comparing with the threshold</string>
+    <string name="analyzing_photo_not_saved">The photo stays in memory on this phone and is not saved.</string>
 </resources>

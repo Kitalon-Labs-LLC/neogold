@@ -104,6 +104,10 @@
 
     <!-- Settings S23 to S25 -->
     <string name="settings_title">সেটিংস</string>
+    <string name="settings_theme">থিম</string>
+    <string name="settings_theme_system">সিস্টেমের মতো</string>
+    <string name="settings_theme_light">লাইট মোড</string>
+    <string name="settings_theme_dark">ডার্ক মোড</string>
     <string name="settings_language">ভাষা</string>
     <string name="settings_retention_days">স্ক্রিনিং লগ সংরক্ষণের মেয়াদ (%d দিন)</string>
     <string name="settings_keep_log">ডিভাইসে স্ক্রিনিং লগ রাখুন</string>
@@ -158,10 +162,16 @@
     <string name="home_title">নিওগোল্ড</string>
     <string name="home_btn_new_screening">নতুন স্ক্রীনিং</string>
     <string name="home_today_screenings">আজ: %dটি স্ক্রীনিং</string>
+    <string name="home_total_screenings">মোট: %dটি সম্পন্ন</string>
     <string name="home_rechecks_due_count">%dটি ফলোআপ বাকি</string>
     <string name="home_rechecks_due_at">%s-এ ফলোআপ নির্ধারিত</string>
     <string name="home_no_rechecks">আজ কোনো ফলোআপ বাকি নেই</string>
     <string name="home_screening_log">স্ক্রীনিং লগ</string>
+    <string name="home_screening_log_subtitle">রোগীর রেকর্ড ও ট্রায়াজ ইতিহাস দেখুন</string>
+    <string name="home_research_study">গবেষণা ও ক্লিনিক্যাল স্টাডি</string>
+    <string name="home_research_study_desc">প্রোটোকল ভর্তি ও ল্যাব ডেটা সিঙ্ক</string>
+    <string name="home_status_ready">সিস্টেম সক্রিয় ও ক্যালিব্রেটেড</string>
+    <string name="home_status_guideline">AAP-2022 নির্দেশিকা • রিয়েল-টাইম TSB পরিমাপ</string>
     <string name="home_card_valid">কার্ড ব্যাচ %1$s মেয়াদ %2$s পর্যন্ত</string>
 
     <!-- S10 Birth time & Stepper -->
@@ -269,4 +279,20 @@
     <string name="about_data_sources_unknown">তথ্যের উৎস: পাওয়া যায়নি।</string>
     <string name="about_unavailable">পাওয়া যায়নি</string>
     <string name="about_model_note">%1$s</string>
+
+    <!-- Photo already on the phone -->
+    <string name="btn_open_gallery">ফোনে থাকা ছবি বেছে নিন</string>
+    <string name="capture_guide_gallery_hint">ছবিতে কার্ডটি বুকের ওপর সমানভাবে রাখা থাকতে হবে, প্রায় ২০ সে.মি. দূর থেকে তোলা।</string>
+    <string name="camera_gallery_short">ফোনের ছবি</string>
+
+    <!-- S09 home summary tiles -->
+    <string name="home_stat_today">আজকের স্ক্রিনিং</string>
+    <string name="home_stat_total">মোট সম্পন্ন</string>
+    <string name="home_section_records">রেকর্ড</string>
+
+    <!-- S19 analyzing steps -->
+    <string name="analyzing_step_card">রঙের কার্ড পড়া হচ্ছে</string>
+    <string name="analyzing_step_skin">ত্বকের রঙ দেখা হচ্ছে</string>
+    <string name="analyzing_step_compare">সীমার সঙ্গে তুলনা করা হচ্ছে</string>
+    <string name="analyzing_photo_not_saved">ছবিটি ফোনের মেমরিতে থাকে, সংরক্ষণ করা হয় না।</string>
 </resources>
