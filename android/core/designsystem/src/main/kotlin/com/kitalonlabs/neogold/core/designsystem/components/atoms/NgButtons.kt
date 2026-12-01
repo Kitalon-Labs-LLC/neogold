@@ -16,9 +16,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kitalonlabs.neogold.core.designsystem.R
 import com.kitalonlabs.neogold.core.designsystem.theme.ButtonCornerRadius
 import com.kitalonlabs.neogold.core.designsystem.theme.MinTouchTarget
 import com.kitalonlabs.neogold.core.designsystem.theme.PrimaryButtonHeight
@@ -155,8 +157,8 @@ fun NgYesNoButtons(
     selectedAnswer: Boolean?,
     onAnswerSelected: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    yesLabel: String = "Yes",
-    noLabel: String = "No"
+    yesLabel: String = stringResource(R.string.btn_yes),
+    noLabel: String = stringResource(R.string.btn_no)
 ) {
     val haptics = rememberNgHaptics()
     Column(

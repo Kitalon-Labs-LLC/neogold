@@ -85,11 +85,13 @@ flowchart TD
     
     S10 --> CheckPremature{"GA < 35 Weeks?"}
     CheckPremature -- "Yes" --> CannotScreenGA["CANNOT SCREEN (R3)<br/>Premature skin invalidates optical measurement.<br/>Order direct blood test."]
-    CheckPremature -- "No" --> CheckAge{"Age < 24 Hours or > 14 Days?"}
+    CheckPremature -- "No" --> CheckAge{"Age > 14 Days (> 336h)?"}
     
-    CheckAge -- "< 24 Hours" --> UrgentOnset["URGENT REFERRAL (R2)<br/>Jaundice within 24h is pathological.<br/>Immediate emergency referral."]
-    CheckAge -- "> 14 Days" --> CannotScreenAge["CANNOT SCREEN (R5)<br/>Prolonged jaundice requires doctor review<br/>(rule out biliary atresia)."]
-    CheckAge -- "24h - 14d" --> S12{"S12: Acute Danger Signs?<br/>(Lethargy, poor feeding, convulsions)"}
+    CheckAge -- "Yes" --> CannotScreenAge["CANNOT SCREEN (R5)<br/>Prolonged jaundice requires doctor review<br/>(rule out biliary atresia)."]
+    CheckAge -- "No" --> S11{"S11: Jaundice onset within first 24 hours?"}
+
+    S11 -- "Yes" --> UrgentOnset["URGENT REFERRAL (R2)<br/>Jaundice onset within 24h is pathological.<br/>Immediate emergency referral."]
+    S11 -- "No" --> S12{"S12: Acute Danger Signs?<br/>(Lethargy, poor feeding, convulsions)"}
     
     S12 -- "Yes" --> UrgentDanger["URGENT REFERRAL (R1)<br/>Signs of acute bilirubin encephalopathy.<br/>Transfer to hospital immediately."]
     S12 -- "No" --> S13{"S13: Prior Phototherapy?"}
@@ -183,7 +185,9 @@ The machine learning pipeline inside NeoGold is purpose-built for clinical safet
 
 ### 3.1 Why Regularized Ridge Regression Over Deep Neural Networks?
 
-NeoGold deliberately deploys a multi-site **Ridge Regression model with split-conformal calibration** rather than a deep Convolutional Neural Network (CNN) or Vision Transformer (ViT):
+NeoGold is designed around a multi-site **Ridge Regression model with split-conformal calibration** rather than a deep Convolutional Neural Network (CNN) or Vision Transformer (ViT).
+
+> **Current Model Status (v1.0 Research Build):** As documented in `MODEL_CARD.md`, the currently bundled model (`1.0.0-synthetic`) is trained exclusively on synthetic bench phantoms and has **not yet undergone clinical validation**; outputs carry no clinical meaning and triage remains disabled (`triageEnabled: false`) until partner validation and clinical sign-off are complete.
 
 | Parameter | Deep Neural Network (CNN/ViT) | NeoGold Ridge Regression Pipeline |
 |---|---|---|
@@ -216,11 +220,11 @@ $$\hat{y} = w^T \cdot \tilde{X} + \beta_0 \quad (\text{Point Estimate } E)$$
 $$\text{Prediction Interval} = \left[ L, \; U \right] = \left[ \hat{y} - q_{0.95}, \; \hat{y} + q_{0.95} \right]$$
 
 - $\hat{y} = E$: Bilirubin point estimate in mg/dL.
-- $q_{0.95}$: Non-conformity calibration quantile derived from validation study residuals.
+- $q_{0.95}$: Non-conformity calibration quantile derived from held-out calibration split residuals (currently synthetic bench phantoms; to be replaced by clinical validation study residuals prior to public clinical release).
 - $L$: Conservative lower bound.
 - $U$: Safe upper bound.
 
-**Clinical Rule:** The triage engine resolves all uncertainty toward patient safety. If a photo has higher noise or subtle illumination variance, the interval $[L, U]$ widens, intentionally triggering a blood test confirmation rather than falsely reassuring the provider.
+**Clinical Rule:** The estimation engine applies the model's calibrated per-site `residualQuantile90` half-width (fixed for a given model and site), while noisy or poorly lit photos are rejected upstream by the Vision Quality Gate so invalid captures never produce an estimate. The triage engine then resolves uncertainty toward patient safety: if the interval width exceeds `maxIntervalWidth` ($6.0\text{ mg/dL}$) or its upper bound $U$ approaches the phototherapy threshold, NeoGold recommends a blood test confirmation rather than falsely reassuring the provider.
 
 ### 3.4 Triage Decision Engine (AAP-2022 Integration)
 

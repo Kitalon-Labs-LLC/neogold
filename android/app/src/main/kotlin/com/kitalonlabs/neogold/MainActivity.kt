@@ -104,6 +104,7 @@ import com.kitalonlabs.neogold.onboarding.FirstRunState
 import com.kitalonlabs.neogold.onboarding.OnboardingServices
 import com.kitalonlabs.neogold.storage.StorageState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -520,6 +521,23 @@ fun NeoGoldNavHost(
     // show its state (package E1). A photo waits here in memory between S16 and the end of the analysis and is never written.
     var screening by screeningHolder::flow
     var pendingPhoto by remember { mutableStateOf<Pair<ImageFrame, CaptureMetadata?>?>(null) }
+    var galleryLoadJob by remember { mutableStateOf<Job?>(null) }
+
+    DisposableEffect(navController) {
+        val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+            if (destination.route != Destinations.S15_CAPTURE_GUIDE &&
+                destination.route != Destinations.S16_CAMERA
+            ) {
+                galleryLoadJob?.cancel()
+                galleryLoadJob = null
+            }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose {
+            galleryLoadJob?.cancel()
+            navController.removeOnDestinationChangedListener(listener)
+        }
+    }
 
     /**
      * A photo the health worker picked from the phone is read into memory and analysed exactly like a camera photo: same
@@ -527,10 +545,18 @@ fun NeoGoldNavHost(
      * A file that cannot be read as an image goes to the retake screen, which says what a usable photo needs.
      */
     fun usePhotoFromPhone(leavingRoute: String) {
+        val activeScreening = screening ?: return
         galleryPicker.pick { uri ->
-            coroutineScope.launch {
+            if (screening !== activeScreening || navController.currentDestination?.route != leavingRoute) {
+                return@pick
+            }
+            galleryLoadJob?.cancel()
+            galleryLoadJob = coroutineScope.launch {
                 val frame = withContext(Dispatchers.IO) {
                     GalleryPhotoLoader.load { context.contentResolver.openInputStream(uri) }
+                }
+                if (screening !== activeScreening || navController.currentDestination?.route != leavingRoute) {
+                    return@launch
                 }
                 if (frame == null) {
                     navController.navigate(Destinations.S17_PHOTO_PROBLEM)
