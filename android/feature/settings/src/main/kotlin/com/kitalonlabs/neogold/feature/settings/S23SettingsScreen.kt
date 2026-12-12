@@ -50,7 +50,7 @@ import com.kitalonlabs.neogold.feature.settings.R as SettingsR
 fun S23SettingsScreen(
     currentLanguage: String = "bn",
     currentDigits: String = "western",
-    currentThemeMode: String = "system",
+    currentThemeMode: String = "light",
     retentionDays: Int = 90,
     keepLog: Boolean = true,
     appLockEnabled: Boolean = false,

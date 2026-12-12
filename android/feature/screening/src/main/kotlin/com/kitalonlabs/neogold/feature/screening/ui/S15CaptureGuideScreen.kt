@@ -1,6 +1,7 @@
 package com.kitalonlabs.neogold.feature.screening.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,8 +36,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -169,7 +173,8 @@ fun S15CaptureGuideScreen(
 
 /**
  * A small picture of what the camera has to see: the NeoGold card, with its gray ramp and its skin window, lying flat on
- * the chest. Drawn in Compose so it costs no asset and stays crisp at every size.
+ * a baby's chest. The chest is a photo asset; the card is drawn in Compose so it stays crisp at every size and shows the
+ * real patch layout.
  */
 @Composable
 private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
@@ -177,10 +182,17 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(144.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(ChestTone),
+            .clip(RoundedCornerShape(20.dp)),
         contentAlignment = Alignment.Center
     ) {
+        Image(
+            painter = painterResource(R.drawable.chest_guide),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ChestTone)
+        )
         Card(
             shape = RoundedCornerShape(10.dp),
             colors = CardDefaults.cardColors(containerColor = CardWhite),
@@ -188,6 +200,7 @@ private fun CardOnChestIllustration(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .width(208.dp)
                 .height(118.dp)
+                .shadow(3.dp, RoundedCornerShape(10.dp))
         ) {
             Column(
                 modifier = Modifier

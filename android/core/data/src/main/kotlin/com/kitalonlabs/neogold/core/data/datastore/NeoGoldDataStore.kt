@@ -217,7 +217,7 @@ class DefaultNeoGoldDataStore(
 
         const val DEFAULT_SAFETY_ACK_VERSION = 0
         const val DEFAULT_ONBOARDING_COMPLETE = false
-        const val DEFAULT_THEME_MODE = "system"
+        const val DEFAULT_THEME_MODE = "light"
         const val DEFAULT_SCREENING_RETENTION_DAYS = 180
         const val MIN_SCREENING_RETENTION_DAYS = 30
         const val MAX_SCREENING_RETENTION_DAYS = 365

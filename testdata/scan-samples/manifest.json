@@ -1,0 +1,217 @@
+{
+  "dataset": "scan_samples",
+  "count": 12,
+  "images": [
+    {
+      "filename": "scan_01_normal_aruco.png",
+      "description": "Normal newborn skin (L*=62, a*=14, b*=20), ArUco card, face-on",
+      "window_lab": [
+        62.0,
+        14.0,
+        20.0
+      ],
+      "tilt_deg": 0.0,
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "ac3995928840e1c8504528c9a7fb00005623f8a497490ef87388f983bf0463d6"
+    },
+    {
+      "filename": "scan_02_jaundice_aruco.png",
+      "description": "Jaundiced skin (L*=66, a*=10, b*=32), ArUco card, face-on",
+      "window_lab": [
+        66.0,
+        10.0,
+        32.0
+      ],
+      "tilt_deg": 0.0,
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "c62294ce76e19fac022be0abc7194c2a2a97e428efcfe55cab9b9e0fbf473b77"
+    },
+    {
+      "filename": "scan_03_jaundice_dark_skin_aruco.png",
+      "description": "Dark skin with high yellowness (L*=40, a*=6, b*=27), ArUco card, face-on",
+      "window_lab": [
+        40.0,
+        6.0,
+        27.0
+      ],
+      "tilt_deg": 0.0,
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "e522abebcb8e8f99966cd2c7ebda7c2f7f4835509d4cc58f820d4c6555bb015e"
+    },
+    {
+      "filename": "scan_04_jaundice_aruco_tilt10.png",
+      "description": "Jaundiced skin, ArUco card, 10 degree tilt (inside the 20 degree limit)",
+      "window_lab": [
+        66.0,
+        10.0,
+        32.0
+      ],
+      "tilt_deg": 10.0,
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "0426d35e56bd7e9fd040939986cc713dd4616f73edf74ffbb70a73c392e6a98b"
+    },
+    {
+      "filename": "scan_05_high_jaundice_aruco.png",
+      "description": "High jaundice in skin (L*=64, a*=8, b*=44), ArUco card, face-on",
+      "window_lab": [
+        64.0,
+        8.0,
+        44.0
+      ],
+      "tilt_deg": 0.0,
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "dbb2dd3d8011559935252844e8595648c70597777b5fc9ebeea32f5a11e1e5d2"
+    },
+    {
+      "filename": "chest_01_normal_aruco.png",
+      "description": "Card on a chest, normal skin (L*=62, a*=14, b*=20)",
+      "window_lab": [
+        62.0,
+        14.0,
+        20.0
+      ],
+      "tilt_deg": 6.0,
+      "background": "synthetic chest photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "4df7cc0ac5c06bc0c7c0e42519a27aff7f34acc2aab317e79514b09c95c22759"
+    },
+    {
+      "filename": "chest_02_jaundice_aruco.png",
+      "description": "Card on a chest, jaundiced skin (L*=66, a*=10, b*=32)",
+      "window_lab": [
+        66.0,
+        10.0,
+        32.0
+      ],
+      "tilt_deg": 6.0,
+      "background": "synthetic chest photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "2af6b1ad4897223137ab833e853e2bd557d7b32ebfd005ef787397cb4d2420bb"
+    },
+    {
+      "filename": "chest_03_high_jaundice_aruco.png",
+      "description": "Card on a chest, strong jaundice (L*=64, a*=8, b*=44)",
+      "window_lab": [
+        64.0,
+        8.0,
+        44.0
+      ],
+      "tilt_deg": 6.0,
+      "background": "synthetic chest photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "fcd07fcadcf4c68f385f55db70b21c993be70dd3ec375e1c11d423ec55aa92fd"
+    },
+    {
+      "filename": "chest_04_dark_skin_aruco.png",
+      "description": "Card on a chest, dark skin with yellowness (L*=40, a*=6, b*=27)",
+      "window_lab": [
+        40.0,
+        6.0,
+        27.0
+      ],
+      "tilt_deg": 6.0,
+      "background": "synthetic chest photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "50ccf4fb3fd591eb80496fcbf4dbd4e5d9639ef3f88064bf5115d0071faaa04d"
+    },
+    {
+      "filename": "forehead_01_normal_aruco.png",
+      "description": "Card on a forehead, normal skin (L*=62, a*=14, b*=20)",
+      "window_lab": [
+        62.0,
+        14.0,
+        20.0
+      ],
+      "tilt_deg": 4.0,
+      "background": "synthetic forehead photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "f90a294487d46358f430d61c450f3a4ff187a480afea312193f1f84dd57f0674"
+    },
+    {
+      "filename": "forehead_02_jaundice_aruco.png",
+      "description": "Card on a forehead, jaundiced skin (L*=66, a*=10, b*=32)",
+      "window_lab": [
+        66.0,
+        10.0,
+        32.0
+      ],
+      "tilt_deg": 4.0,
+      "background": "synthetic forehead photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "0b694315a60c11e7710c34930bd1d3a8c87ab3a35592115d527121b387b08fc6"
+    },
+    {
+      "filename": "forehead_03_high_jaundice_aruco.png",
+      "description": "Card on a forehead, strong jaundice (L*=64, a*=8, b*=44)",
+      "window_lab": [
+        64.0,
+        8.0,
+        44.0
+      ],
+      "tilt_deg": 4.0,
+      "background": "synthetic forehead photo",
+      "marker_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sha256": "fdf7dcf8a8af27dcdf14debfef95250af5f978513b7908ce7a8813c79eae205f"
+    }
+  ]
+}

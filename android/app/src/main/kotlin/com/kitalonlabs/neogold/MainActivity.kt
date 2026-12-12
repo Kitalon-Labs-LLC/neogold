@@ -196,7 +196,7 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             val cameraPermission = remember(cameraGranted) { cameraPermissionState() }
-            val themeMode by dataStore.themeMode.collectAsState(initial = "system")
+            val themeMode by dataStore.themeMode.collectAsState(initial = "light")
             val isDarkTheme = when (themeMode) {
                 "dark" -> true
                 "light" -> false
@@ -1139,7 +1139,7 @@ fun NeoGoldNavHost(
         composable(Destinations.S23_SETTINGS) {
             val currentLang by dataStore.language.collectAsState(initial = "bn")
             val currentDigits by dataStore.measurementDigits.collectAsState(initial = "western")
-            val currentTheme by dataStore.themeMode.collectAsState(initial = "system")
+            val currentTheme by dataStore.themeMode.collectAsState(initial = "light")
             val retentionDays by dataStore.screeningRetentionDays.collectAsState(initial = 90)
             val keepLog by dataStore.keepScreeningLog.collectAsState(initial = true)
             val appLock by dataStore.appLockEnabled.collectAsState(initial = false)

@@ -53,7 +53,8 @@ class SettingsFlowTest {
      */
     @Test
     fun testThemeModeSwitchInSettings() = runTest {
-        assertThat(dataStore.themeMode.first()).isEqualTo("system")
+        // Light is the default (the phone's own dark setting is not followed until the user asks for it)
+        assertThat(dataStore.themeMode.first()).isEqualTo("light")
 
         dataStore.setThemeMode("dark")
         assertThat(dataStore.themeMode.first()).isEqualTo("dark")

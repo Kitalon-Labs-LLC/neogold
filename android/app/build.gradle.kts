@@ -101,11 +101,42 @@ abstract class SignBundleManifestTask @Inject constructor(
     }
 }
 
+val repositoryRoot = rootProject.layout.projectDirectory.dir("..")
+
+/**
+ * Only when `-PdemoTriage=true` is given: the signed-off `config/` with the synthetic triage config of
+ * `testdata/triage/config.synthetic.json` in its place, for a demonstration build of the screening flow. The shipped
+ * `config/triage-config.json` stays off with zero thresholds (PRD D10), and a build without the switch signs it as it is.
+ */
+val prepareDemoConfig = tasks.register("prepareDemoConfig") {
+    description = "Copies config/ and puts the synthetic triage config in it, for a demonstration build only"
+    group = "build"
+    val source = repositoryRoot.dir("config")
+    val demoTriageConfig = repositoryRoot.file("testdata/triage/config.synthetic.json")
+    val target = layout.buildDirectory.dir("demo-config")
+    inputs.dir(source)
+    inputs.file(demoTriageConfig)
+    outputs.dir(target)
+    doLast {
+        val out = target.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        source.asFile.copyRecursively(out, overwrite = true)
+        demoTriageConfig.asFile.copyTo(File(out, "triage-config.json"), overwrite = true)
+    }
+}
+
+val demoTriage = providers.gradleProperty("demoTriage").map(String::toBoolean).orElse(false)
+
 val signBundleManifest = tasks.register<SignBundleManifestTask>("signBundleManifest") {
     description = "Signs the bundle assets with K3 into the app's generated assets (doc 4 Section 12, doc 8 Section 6.5)"
     group = "build"
-    val repositoryRoot = rootProject.layout.projectDirectory.dir("..")
-    configDir.set(repositoryRoot.dir("config"))
+    configDir.set(
+        demoTriage.flatMap { demo ->
+            if (demo) layout.buildDirectory.dir("demo-config") else providers.provider { repositoryRoot.dir("config") }
+        }
+    )
+    if (demoTriage.get()) dependsOn(prepareDemoConfig)
     signerScript.set(repositoryRoot.file("tools/sign_bundle_manifest.py"))
     repositoryRoot.file("config/k3-public-key.hex").asFile.takeIf { it.isFile }?.let { pinnedPublicKey.set(it) }
 

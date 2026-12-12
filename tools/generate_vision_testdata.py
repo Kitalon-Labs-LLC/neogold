@@ -48,6 +48,7 @@ def render_canonical_card(
     spec,
     marker_family="APRILTAG_36H11",
     window_content="SKIN_NORMAL",
+    window_lab=None,
     omit_marker_id=None,
     duplicate_mismatch_delta=0.0,
     exposure_multiplier=1.0,
@@ -108,7 +109,12 @@ def render_canonical_card(
     win_rect = spec["window"]["rect_px"]
     wx, wy, ww, wh = win_rect["x"], win_rect["y"], win_rect["w"], win_rect["h"]
 
-    if window_content == "SKIN_NORMAL":
+    if window_lab is not None:
+        # A caller-supplied skin colour, as CIE Lab (L*, a*, b*).
+        lab_pixel = np.uint8([[[window_lab[0] * 255.0 / 100.0, window_lab[1] + 128.0, window_lab[2] + 128.0]]])
+        bgr = cv2.cvtColor(lab_pixel, cv2.COLOR_Lab2BGR)[0][0]
+        cv2.rectangle(card, (wx, wy), (wx + ww, wy + wh), (int(bgr[0]), int(bgr[1]), int(bgr[2])), -1)
+    elif window_content == "SKIN_NORMAL":
         # Healthy newborn skin: L*=62, a*=14, b*=20 -> BGR ~ [114, 133, 184]
         lab_pixel = np.uint8([[[62.0 * 255.0 / 100.0, 14.0 + 128.0, 20.0 + 128.0]]])
         bgr = cv2.cvtColor(lab_pixel, cv2.COLOR_Lab2BGR)[0][0]
