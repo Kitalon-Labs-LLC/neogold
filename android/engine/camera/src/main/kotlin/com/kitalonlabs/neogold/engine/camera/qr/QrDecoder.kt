@@ -3,8 +3,10 @@ package com.kitalonlabs.neogold.engine.camera.qr
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.NotFoundException
 import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.ResultMetadataType
 import com.google.zxing.common.HybridBinarizer
@@ -38,13 +40,27 @@ object QrDecoder {
      * @param rowStride bytes from the start of one row to the start of the next
      * @return the payload bytes of the QR symbol in the frame, or null when there is none or it is not byte mode
      */
-    @Suppress("TooGenericExceptionCaught") // see the class comment: no frame may raise
     fun decode(luminance: ByteArray, width: Int, height: Int, rowStride: Int = width): ByteArray? {
         require(width > 0 && height > 0 && rowStride >= width) { "Frame size is not valid" }
         require(luminance.size >= rowStride * (height - 1) + width) { "Frame is smaller than its size says" }
+        return read(PlanarYUVLuminanceSource(luminance, rowStride, height, 0, 0, width, height, false))
+    }
+
+    /**
+     * Reads the same QR from a photo the health worker chose from the phone instead of the camera: one packed
+     * `0xAARRGGBB` value per pixel, row after row. Nothing else changes, so the bytes come out the same way and the card
+     * is checked by the same code; a photo with no readable symbol is "no card in this photo".
+     */
+    fun decodeRgb(argb: IntArray, width: Int, height: Int): ByteArray? {
+        require(width > 0 && height > 0) { "Image size is not valid" }
+        require(argb.size >= width * height) { "Image is smaller than its size says" }
+        return read(RGBLuminanceSource(width, height, argb))
+    }
+
+    @Suppress("TooGenericExceptionCaught") // see the class comment: no frame may raise
+    private fun read(source: LuminanceSource): ByteArray? {
         // The reader keeps state between decodes, so it is not shared between threads or frames.
         val reader = QRCodeReader()
-        val source = PlanarYUVLuminanceSource(luminance, rowStride, height, 0, 0, width, height, false)
         val bitmap = BinaryBitmap(HybridBinarizer(source))
         return try {
             val result = reader.decode(bitmap, hints)

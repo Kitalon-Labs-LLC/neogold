@@ -49,7 +49,8 @@ fun S06CardScanScreen(
     state: CardScanState,
     onContinue: (batchId: String) -> Unit,
     modifier: Modifier = Modifier,
-    requalification: RequalificationReason? = null
+    requalification: RequalificationReason? = null,
+    onChoosePhoto: () -> Unit = {}
 ) {
     val phase by state.phase.collectAsState()
     val haptics = rememberNgHaptics()
@@ -126,6 +127,16 @@ fun S06CardScanScreen(
             Spacer(modifier = Modifier.height(Dimens.SpacingLg))
 
             ScanStatus(phase = phase, onScanAgain = state::scanAgain)
+
+            // The card can also be read from a photo the worker already has on the phone; the QR is decoded from the
+            // image and checked against the trust list exactly as a code the camera reads.
+            if (phase !is CardScanState.Phase.Verified) {
+                NgTextButton(
+                    text = stringResource(OnboardingR.string.s06_choose_photo),
+                    onClick = onChoosePhoto,
+                    modifier = Modifier.testTag("btn_card_choose_photo")
+                )
+            }
         }
 
         Column(

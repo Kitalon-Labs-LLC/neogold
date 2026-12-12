@@ -97,6 +97,24 @@ class QrDecoderTest {
     }
 
     @Test
+    fun aPhotoChosenFromThePhoneIsReadLikeACameraFrame_TC_CARD_01() {
+        val payload = vectorPayloads().first { it.first == "card_batch_valid.json" }.second
+        val image = render(payload)
+
+        // A photo arrives as one 0xAARRGGBB value per pixel, which is what the gallery path hands over.
+        val argb = IntArray(image.width * image.height)
+        for (y in 0 until image.height) {
+            for (x in 0 until image.width) {
+                val grey = image.pixels[y * image.rowStride + x].toInt() and 0xFF
+                argb[y * image.width + x] = (0xFF shl 24) or (grey shl 16) or (grey shl 8) or grey
+            }
+        }
+
+        assertThat(QrDecoder.decodeRgb(argb, image.width, image.height)).isEqualTo(payload)
+        assertThat(QrDecoder.decodeRgb(IntArray(FRAME * FRAME) { WHITE_INT }, FRAME, FRAME)).isNull()
+    }
+
+    @Test
     fun bytesAbove0x7fAreNotChangedByCharacterSetGuessing() {
         val payload = ByteArray(BYTE_VALUES) { it.toByte() } // 0x00 to 0xFF, every value once
 
@@ -148,5 +166,6 @@ class QrDecoderTest {
         const val QUIET_ZONE_MODULES = 4
         const val BYTE_VALUES = 256
         const val FRAME = 200
+        const val WHITE_INT = -0x1 // 0xFFFFFFFF: an opaque white pixel
     }
 }

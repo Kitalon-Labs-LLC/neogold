@@ -487,9 +487,15 @@ fun NeoGoldNavHost(
     var lastQualificationResult by remember {
         mutableStateOf<com.kitalonlabs.neogold.engine.camera.qualification.QualificationResult?>(null)
     }
+    // Debug builds only: the demonstration build skips S07 (camera qualification) because a demo phone has no printed
+    // card to measure, and it then offers screening on a phone whose camera was never measured. A release build can never
+    // take this path: the flag is BuildConfig.DEBUG. Do not use this build on a baby.
+    val demoSkipsQualification = BuildConfig.DEBUG
     // Screening needs the config's switch AND a phone whose camera was measured to qualify and is not due again
-    // (H5, TC-DEV-05). A phone that is research-only, or has no profile, never gets it.
-    var qualifiedForScreening by remember { mutableStateOf(firstRun.screeningEligible) }
+    // (H5, TC-DEV-05). A phone that is research-only, or has no profile, never gets it — except in the debug demo build.
+    var qualifiedForScreening by remember {
+        mutableStateOf(firstRun.screeningEligible || demoSkipsQualification)
+    }
     val triageEnabled = configAllowsScreening && qualifiedForScreening
     // A research session in progress: the signed bytes of the card the photos were taken with, and the blood test
     // value entered with them (R04 to R06). Neither is kept after R06.
@@ -664,9 +670,29 @@ fun NeoGoldNavHost(
                     state = state,
                     onContinue = { batchId ->
                         scannedBatchId = batchId
-                        navController.navigate(Destinations.S07_QUALIFICATION)
+                        if (demoSkipsQualification) {
+                            // The debug demo build goes straight to Home: there is no camera qualification, so nothing
+                            // claims this phone's camera was measured.
+                            coroutineScope.launch { dataStore.setOnboardingComplete(true) }
+                            navController.navigate(Destinations.S09_HOME) { popUpTo(0) }
+                        } else {
+                            navController.navigate(Destinations.S07_QUALIFICATION)
+                        }
                     },
-                    requalification = firstRun.requalification
+                    requalification = firstRun.requalification,
+                    // A photo of the card already on the phone: read into memory, its QR decoded, then checked exactly
+                    // like a code the camera read. A photo the app cannot read is "not a NeoGold card", never a crash.
+                    onChoosePhoto = {
+                        val cardScan = state
+                        galleryPicker.pick { uri ->
+                            coroutineScope.launch {
+                                val frame = withContext(Dispatchers.IO) {
+                                    GalleryPhotoLoader.load { context.contentResolver.openInputStream(uri) }
+                                }
+                                cardScan.onPhoto(frame)
+                            }
+                        }
+                    }
                 )
             } else {
                 IntegrityBlockedScreen(integrity)

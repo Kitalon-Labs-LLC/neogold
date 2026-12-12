@@ -7,6 +7,7 @@
     <string name="s06_card_unreadable">That QR code is not a NeoGold card. Try again, or use another card.</string>
     <string name="s06_card_not_saved">The card could not be saved on this phone. Try again.</string>
     <string name="s06_scan_again">Scan again</string>
+    <string name="s06_choose_photo">Choose a photo of the card</string>
     <string name="s06_verified_badge">VERIFIED</string>
 
     <!-- S07 Camera qualification (C1) -->

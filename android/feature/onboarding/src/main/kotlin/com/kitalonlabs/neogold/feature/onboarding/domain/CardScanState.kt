@@ -1,5 +1,7 @@
 package com.kitalonlabs.neogold.feature.onboarding.domain
 
+import com.kitalonlabs.neogold.engine.camera.qr.QrDecoder
+import com.kitalonlabs.neogold.engine.vision.ImageFrame
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,25 @@ class CardScanState(
     /** Called with every QR the camera reads; ignored unless the screen is still looking. */
     fun onPayload(payload: ByteArray) {
         if (!_phase.compareAndSet(Phase.Scanning, Phase.Checking)) return
+        verify(payload)
+    }
+
+    /**
+     * A photo of the card the health worker chose from the phone: the QR is read from the image and then checked exactly
+     * as a code the camera read. A photo with no readable card symbol is the same answer the camera gives for a symbol
+     * that is not ours: this is not a NeoGold card, and Continue stays off.
+     */
+    fun onPhoto(frame: ImageFrame?) {
+        if (!_phase.compareAndSet(Phase.Scanning, Phase.Checking)) return
+        val payload = frame?.let { QrDecoder.decodeRgb(it.data, it.width, it.height) }
+        if (payload == null) {
+            _phase.value = Phase.Rejected(CardRejection.UNREADABLE)
+            return
+        }
+        verify(payload)
+    }
+
+    private fun verify(payload: ByteArray) {
         scope.launch { _phase.value = check(payload) }
     }
 

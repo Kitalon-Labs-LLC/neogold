@@ -7,6 +7,7 @@
     <string name="s06_card_unreadable">এই QR কোডটি নিওগোল্ড কার্ডের নয়। আবার চেষ্টা করুন, অথবা অন্য কার্ড ব্যবহার করুন।</string>
     <string name="s06_card_not_saved">কার্ডটি এই ফোনে সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="s06_scan_again">আবার স্ক্যান করুন</string>
+    <string name="s06_choose_photo">কার্ডের ছবি বেছে নিন</string>
     <string name="s06_verified_badge">যাচাই হয়েছে</string>
 
     <string name="s07_checking">ছবি যাচাই করা হচ্ছে…</string>
